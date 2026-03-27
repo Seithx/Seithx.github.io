@@ -22,6 +22,8 @@ SKIP_REPOS = {
     "smart-hebrew-rtl",
     "termux-android-media-tools",
     "dev-environment-bootstrap",
+    "private-repo-2",
+    "private-repo-1",
 }
 
 # Sensitive repos: strip specifics, keep generic
