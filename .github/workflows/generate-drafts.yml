@@ -58,6 +58,7 @@ jobs:
       - name: Generate drafts from commits
         env:
           GEMINI_API_KEY: ${{ secrets.GOOGLE_API }}
+          GEMINI_MODEL: gemini-3.5-flash
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: python scripts/generate_drafts.py
 
