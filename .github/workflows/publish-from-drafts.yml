@@ -1,4 +1,4 @@
-name: Publish cleaned blog post from drafts (Gemini 2.5 Flash)
+name: Publish cleaned blog post from drafts (Gemini 3.5 Flash)
 
 on:
   schedule:
@@ -61,6 +61,7 @@ jobs:
           mkdir -p drafts
           latest="$(find drafts -type f ! -name '*.lock' ! -name '.gitkeep' -printf '%T@ %P\n' | sort -nr | head -n1 | cut -d' ' -f2- || true)"
           if [ -z "$latest" ]; then
+            echo "nothing to do: no unpublished drafts left in drafts/"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -69,7 +70,8 @@ jobs:
 
       - name: Stop if no draft
         if: steps.draft.outputs.skip == 'true'
-        run: echo "No drafts to publish."
+        run: |
+          echo "nothing to do: no drafts to publish"
 
       - name: Lock draft
         if: steps.draft.outputs.skip != 'true'
@@ -99,10 +101,11 @@ jobs:
         if: steps.draft.outputs.skip != 'true' && steps.dup.outputs.already != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GOOGLE_API }}
+          GEMINI_MODEL: gemini-3.5-flash
           DRAFT_FILE: ${{ steps.draft.outputs.file }}
         run: |
           set -e
-          [ -z "$GEMINI_API_KEY" ] && exit 1
+          [ -z "$GEMINI_API_KEY" ] && { echo "[ERROR] GEMINI_API_KEY (secret GOOGLE_API) is empty"; exit 1; }
           today=$(date -u +"%Y-%m-%d")
           tmp_out="$RUNNER_TEMP/out.json"
 
@@ -145,14 +148,25 @@ jobs:
               generationConfig:{temperature:0.1,thinkingConfig:{thinkingBudget:-1}}
             }')
 
+          ok=false
           for i in 1 2 3; do
-            curl -sf "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}" \
-              -H "Content-Type: application/json" -d "$body" > "$tmp_out" && break || sleep $((i*5))
+            code=$(curl -sS -o "$tmp_out" -w '%{http_code}' --max-time 300 \
+              "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
+              -H "Content-Type: application/json" -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+              -d "$body") || code="curl-failed"
+            if [ "$code" = "200" ]; then ok=true; break; fi
+            echo "[WARNING] Gemini attempt $i: HTTP $code $(jq -r '.error.message // empty' "$tmp_out" 2>/dev/null | head -c 300)"
+            sleep $((i*5))
           done
+          [ "$ok" = "true" ] || { echo "[ERROR] Gemini ($GEMINI_MODEL) failed after 3 attempts"; exit 1; }
 
-          err=$(jq -r '.error.message // empty' "$tmp_out"); [ -n "$err" ] && { cat "$tmp_out"; exit 1; }
-          text=$(jq -r '[.candidates[0].content.parts[]?.text] | join("\n")' "$tmp_out")
-          [ -z "$text" ] || [ "$text" = "null" ] && { echo "Empty output"; exit 1; }
+          err=$(jq -r '.error.message // empty' "$tmp_out")
+          [ -n "$err" ] && { echo "[ERROR] Gemini error: $err"; exit 1; }
+          text=$(jq -r '[.candidates[0].content.parts[]? | select(.thought != true) | .text // empty] | join("\n")' "$tmp_out")
+          if [ -z "$(printf '%s' "$text" | tr -d '[:space:]')" ] || [ "$text" = "null" ]; then
+            echo "[ERROR] Gemini returned empty text (finishReason: $(jq -r '.candidates[0].finishReason // "none"' "$tmp_out"))"
+            exit 1
+          fi
 
           title=$(printf '%s\n' "$text" | grep -m1 '^# ' | sed 's/^#\s*//' || true)
           [ -z "$title" ] && title=$(printf '%s\n' "$text" | head -n1 | sed 's/^[#*]\s*//')
@@ -196,14 +210,17 @@ jobs:
         if: always() && steps.draft.outputs.skip != 'true'
         run: rm -f "drafts/${{ steps.draft.outputs.file }}.lock"
 
+      # Runs even when no draft was published, so the sweep's moves of
+      # already-published drafts into archived_drafts/ are actually persisted.
       - name: Commit and push
-        if: steps.draft.outputs.skip != 'true'
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add _posts/ archived_drafts/ drafts/
-          git diff --cached --quiet && { echo "Nothing to commit."; exit 0; }
-          git commit -m "Publish: ${{ steps.llm.outputs.outfile }}"
+          git add -A _posts/ archived_drafts/ drafts/
+          git diff --cached --quiet && { echo "nothing to do: no changes to commit"; exit 0; }
+          outfile="${{ steps.llm.outputs.outfile }}"
+          if [ -n "$outfile" ]; then msg="Publish: $outfile"; else msg="chore: archive already-published drafts"; fi
+          git commit -m "$msg"
           git pull --rebase origin main || git pull --no-rebase --no-edit origin main
           git push

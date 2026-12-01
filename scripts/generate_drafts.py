@@ -3,11 +3,14 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.request
 import urllib.error
 from datetime import datetime, timedelta, timezone
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+DRY_RUN = os.environ.get("DRY_RUN", "") == "1"  # no Gemini calls, no file writes
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
 OWNER = "Seithx"
 MARKER_FILE = ".last_draft_gen"
@@ -66,15 +69,19 @@ def gh_api(endpoint):
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode())
     except urllib.error.HTTPError as e:
-        print(f"  [WARNING] API error {e.code} for {endpoint}")
-        return []
+        # 404 = no branches, 409 = empty repo: genuinely nothing there.
+        if e.code in (404, 409):
+            return []
+        # 401 (bad/expired GH_PAT), 403 (rate limit), 5xx must not masquerade
+        # as "no commits" -- fail the run instead.
+        raise RuntimeError(f"GitHub API error {e.code} for {endpoint}") from e
 
 
 def gemini_call(prompt, system_prompt):
-    """Call Gemini 2.5 Flash API."""
+    """Call Gemini (GEMINI_MODEL) via REST. Returns text, or None on failure."""
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
-        f"models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+        f"models/{GEMINI_MODEL}:generateContent"
     )
     body = json.dumps({
         "systemInstruction": {
@@ -90,25 +97,31 @@ def gemini_call(prompt, system_prompt):
 
     req = urllib.request.Request(url, data=body, method="POST")
     req.add_header("Content-Type", "application/json")
+    req.add_header("x-goog-api-key", GEMINI_API_KEY)  # header, not URL: keeps key out of logs
 
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=180) as resp:
                 data = json.loads(resp.read().decode())
             err = data.get("error", {}).get("message")
             if err:
-                print(f"  [WARNING] Gemini error: {err}")
+                print(f"  [ERROR] Gemini error: {err}")
                 return None
-            parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-            text = "\n".join(p.get("text", "") for p in parts)
-            return text if text and text != "null" else None
+            cands = data.get("candidates") or [{}]
+            parts = cands[0].get("content", {}).get("parts", [])
+            text = "\n".join(p.get("text", "") for p in parts if not p.get("thought"))
+            if text.strip() and text.strip() != "null":
+                return text
+            reason = cands[0].get("finishReason") or data.get("promptFeedback")
+            print(f"  [WARNING] Gemini attempt {attempt+1} returned empty text ({reason})")
         except urllib.error.HTTPError as e:
             err_body = e.read().decode() if e.fp else ""
-            print(f"  [WARNING] Gemini attempt {attempt+1} failed: {e} -- {err_body[:300]}")
+            print(f"  [WARNING] Gemini attempt {attempt+1} failed: HTTP {e.code} -- {err_body[:300]}")
+            if e.code in (400, 401, 403, 404):
+                return None  # not transient; retrying will not help
         except Exception as e:
             print(f"  [WARNING] Gemini attempt {attempt+1} failed: {e}")
-            import time
-            time.sleep(5 * (attempt + 1))
+        time.sleep(5 * (attempt + 1))
     return None
 
 
@@ -274,7 +287,7 @@ def make_slug(title):
 
 
 def main():
-    if not GEMINI_API_KEY:
+    if not GEMINI_API_KEY and not DRY_RUN:
         print("[ERROR] GEMINI_API_KEY not set")
         sys.exit(1)
     if not GH_TOKEN:
@@ -310,7 +323,7 @@ def main():
         repo_commits[name] = commits
 
     if not repo_commits:
-        print("No new commits to process.")
+        print(f"nothing to do: no new commits in any repo since {since_iso}")
         return
 
     # Group into draft topics
@@ -319,9 +332,15 @@ def main():
 
     os.makedirs(DRAFTS_DIR, exist_ok=True)
     generated = 0
+    failed = []
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
 
     for title, repo_key, commits_text in groups:
-        slug = make_slug(repo_key if repo_key != "misc" else "side-projects-roundup")
+        # Date-stamped slug: a bare repo-name slug collides with drafts already
+        # published under that name, so they were skipped here ("already exists")
+        # and treated as published by the publish workflow (source_draft match).
+        base = make_slug(repo_key if repo_key != "misc" else "side-projects-roundup")
+        slug = f"{base}-{stamp}"
         draft_path = os.path.join(DRAFTS_DIR, slug)
 
         # Skip if draft already exists
@@ -330,6 +349,9 @@ def main():
             continue
 
         print(f"  Generating: {title} -> {draft_path}")
+        if DRY_RUN:
+            print(f"  [DRY-RUN] would call {GEMINI_MODEL} with {len(commits_text)} chars of commits")
+            continue
         text = generate_draft(title, repo_key, commits_text)
         if text:
             with open(draft_path, "w", encoding="utf-8") as f:
@@ -337,13 +359,21 @@ def main():
             generated += 1
             print(f"  [OK] {draft_path}")
         else:
+            failed.append(title)
             print(f"  [ERROR] Failed to generate draft for {title}")
 
-    if generated > 0:
-        save_marker()
-        print(f"\n[OK] Generated {generated} new drafts, marker updated")
-    else:
-        print(f"\n[WARNING] No drafts generated (Gemini failures?), marker NOT updated")
+    if DRY_RUN:
+        print(f"\n[DRY-RUN] {len(groups)} draft(s) would be generated; nothing written")
+        return
+    if failed:
+        print(f"\n[ERROR] {len(failed)} of {len(groups)} draft(s) failed: {', '.join(failed)}")
+        print("[ERROR] Marker NOT updated; failing the run")
+        sys.exit(1)
+    if generated == 0:
+        print(f"\nnothing to do: all {len(groups)} draft(s) already exist in {DRAFTS_DIR}/")
+        return
+    save_marker()
+    print(f"\n[OK] Generated {generated} new drafts with {GEMINI_MODEL}, marker updated")
 
 
 if __name__ == "__main__":
