@@ -1,0 +1,23 @@
+Raw dev notes -- When Silent Automation Fails: RAG Pipeline Maintenance
+
+**Background:**
+This project is an automated ingestion pipeline for a RAG (Retrieval-Augmented Generation) knowledge base. The goal is to continuously sync new technical posts and community Q&A from an external forum into our vector store so our context stays fresh. If this pipeline stops running, our LLM responses start hallucinating on outdated tech specs.
+
+**What was done in this period (Oct 25 - Dec 1, 2026):**
+- Maintained automated daily syncs catching small trickles of Q&A data almost every day (ranging from 1 to 13 items a day, with a big spike on Nov 29).
+- Handled rare long-form post syncs (only 3 posts total came through over the entire month: Oct 28, Nov 11, and Nov 24).
+- PR #116: Fixed a bug in the daily deploy script that allowed stale syncs to run silently when `git pull` failed. 
+- PR #117: Updated the health watch script to point to a new target number endpoint.
+
+**Struggles & Surprises:**
+- The silent git failure (#116) was a nasty surprise. The cron execution logs were returning success exit codes even when `git pull` failed under the hood. The pipeline was happily running processing tasks on stale repository states, and I didn't catch it for days because the high-level build status stayed green.
+- Surprised by the extreme imbalance between Q&A entries and full blog posts. I spent hours assuming my post parser was broken because days went by with "0 new posts" in the commit logs, only to realize people just rarely write full posts compared to Q&A discussions.
+- Realized how easy it is for environment changes (like an updated target number endpoint in #117) to quietly break health monitoring if the health checks aren't treated as first-class code.
+
+**Personal Reflection:**
+- This period was a reality check on background jobs. I got lazy and assumed that if a script is automated, it's working. 
+- Silent failures are infinitely worse than hard crashes. A crashing pipeline gets my attention immediately; a pipeline that silently fails to update code while reporting success just lies to me. 
+- Growing lesson: I need to focus more on reliability and fail-fast mechanics in DevOps tasks rather than just making sure the ingestion script itself parses JSON correctly.
+
+**What's next:**
+Set up explicit notifications for when ingestion counts hit zero for more than three consecutive runs.

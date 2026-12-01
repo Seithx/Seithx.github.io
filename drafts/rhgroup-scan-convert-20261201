@@ -1,0 +1,21 @@
+Raw dev notes -- Ditching Plaintext Secrets for OS Keychains in Scan Converter
+
+**What this project is**
+Scan Converter is a small utility I've been building to process scanned documents and extract structured text using the Gemini API. It started as a quick hack script to clean up messy scanned documents, but as I keep adding features, I'm trying to turn it into a clean, reliable application.
+
+**What was done in this sprint**
+- Created and merged the `feat/secrets-to-keychain` branch.
+- Moved the `GEMINI_API_KEY` out of plaintext `.env` files and updated local dev to load it directly from Windows Credential Manager.
+- Updated `.env.example` to include the new keychain configuration knobs so the setup process is clear without leaving raw secrets sitting on disk.
+
+**What was hard or surprising**
+- Honestly, the hardest part was just getting over my own inertia. Plain `.env` files are so convenient that I kept making excuses for leaving raw API keys sitting around in text files on my machine. 
+- Figuring out how to cleanly expose keychain setup configuration (the new "knobs" added to `.env.example`) without making the local setup feel overly complicated or opaque. 
+- Realizing how easy it is to rely on simple environment variables during early dev, and how much nicer it feels once you actually hook into native system credential stores instead of relying on `.gitignore` to keep you safe from accidental git commits.
+
+**Personal reflection**
+- This was a small set of changes code-wise, but it felt like a big milestone for project maturity. I have a bad habit of telling myself "it's just local dev, security doesn't matter yet," but taking an hour to hook into Windows Credential Manager wiped away that underlying anxiety of accidentally pushing a key to GitHub.
+- It’s fun seeing this project transition from a quick-and-dirty script into a properly architected tool. Building good security habits in side projects definitely makes me a more thoughtful developer overall.
+
+**What's next**
+Next up: refine the main document conversion pipeline to handle multi-page files better.

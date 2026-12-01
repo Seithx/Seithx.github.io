@@ -1,0 +1,23 @@
+Raw dev notes -- Harden Everything: From Flaky Audio Synthesis to Production-Grade Reliability
+
+**Background**
+I’ve been building an automated Text-to-Speech bot that converts written messaging chat input into high-quality Hebrew and multilingual voice notes. What started as a simple tool for sending audio back to users has evolved into a full production service handling long-form text, multi-language detection, and multi-backend speech synthesis. The primary goal is delivering instant, clear audio while keeping operational costs low and user privacy tight.
+
+**What was done in this period**
+- **Multi-language Expansion**: Expanded language support to 6 languages (HE, EN, ES, DE, IT, RU) by integrating a high-accuracy language detection library (`lingua` in high-accuracy mode) after lower-accuracy modes kept misclassifying single-word inputs.
+- **Backend Architecture & Fallback**: Migrated speech synthesis to a serverless GPU backend as primary, keeping a secondary cloud host as fallback for cold starts and outages. Upgraded the underlying core voice engine to a new major version.
+- **UX & Long Text Handling**: Implemented a 30-minute per-sitting audio cap with clear continuation checkpoints, honest part counts, and "continue" buttons so long texts don't break or get silently dropped. Kept typing indicators active during long multi-chunk synthesis operations.
+- **Abuse & Flood Prevention**: Built a layered flood guard featuring audio-debt pace limits, deduplication, striking systems, and local state persistence. Built an offline flood simulator to test distributed attack vectors.
+- **Privacy & Security**: Built self-service `/forget` erasure, 7-day automatic text retention purges, PII-free daily rollup analytics, constant-time timing-attack-safe comparisons (`hmac.compare_digest`) for admin endpoints, and sensitive token redaction from log streams. Added an automated deprecation watcher for upstream API models.
+
+**What was hard or surprising**
+- **Persistence Surprises**: Realized that non-persisted state (like user welcome flags and strike counts) gets completely wiped during container restarts/deploys, leading to duplicate messages and cleared abuse limits. Everything had to be explicitly backed to persistent storage.
+- **Silent Fallback Failures**: Discovered a sneaky bug in the fallback synthesis path where user voice selection and speed settings were being ignored—falling back meant the user silently got default voice settings without any logged error.
+- **Upstream Voice ID Renaming**: The voice engine changed default voice names upstream without backward compatibility, causing instant 400 errors in production until I re-defaulted the voice mapping and improved user-facing retry messages.
+- **Race Conditions**: Code review passes caught 13 different race condition and resource leak edge cases, especially around user ID keys, typing indicator loops, and handling messages when the messaging platform rejects an audio payload after processing.
+
+**Personal reflection**
+This sprint felt like transitioning from "writing code that works on my machine" to "operating software that survives real-world chaos." I spent far more time on edge cases, state persistence, privacy compliance, and abuse guards than on raw feature output. Catching race conditions during code reviews hit home how easy it is to introduce subtle state leaks in async, multi-user systems. Building telemetry and PII-safe daily rollups gave me actual visibility into user experience without hoarding personal data.
+
+**What's next**
+Analyze the anonymized text-type breakdown metrics and optimize synthesis timeout thresholds for peak traffic hours.

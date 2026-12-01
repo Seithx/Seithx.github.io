@@ -1,0 +1,26 @@
+Raw dev notes -- Overhauling the RAG pipeline: new data sources, privacy refactoring, and test-driven chunking
+
+**What the project is and why it exists:**
+This project is an end-to-end RAG (Retrieval-Augmented Generation) knowledge base pipeline built to ingest a vast archive of educational content—articles, site comments, WhatsApp discussions, forum threads, newsletters, and video transcripts—into a searchable notebook interface. The goal is to let users query a deep catalog of domain-specific teachings and get accurate, heavily-cited answers without hallucinations or missing context.
+
+**What was done in this period:**
+- Expanded data ingestion significantly: integrated weekly newsletters (cleaned up legacy typography, restored headings/verses), ingested WhatsApp export archives into topic chunks, pulled forum threads, and setup YouTube video transcription workflows with speaker detection using a Colab notebook.
+- Overhauled chunking architecture: transitioned the core knowledge base to a per-paragraph format for higher retrieval precision.
+- Implemented privacy safeguards: stripped phone numbers and email addresses across WhatsApp and forum imports, replacing user handles with stable aliases while retaining public website commenter names for attribution context.
+- Improved pipeline stability and sync: added edit-detection for existing posts/comments, pagination fixes for comment fetching, mega-file shard notification handling, and `--limit N` batching to prevent deployment timeouts.
+- Built an evaluation harness: created a 50-question test battery with retry logic and citation tracking to baseline retrieval performance against live queries.
+- Cleaned up technical debt: restructured repo documentation into modular READMEs per pipeline component, secured website staging permission holes, and tracked environment plugins.
+
+**What was hard or surprising:**
+- Content isn't static. I initially assumed syncing meant "grab new posts," but tracking stealth edits to existing articles and comment threads forced me to overhaul the sync detection logic.
+- Data hygiene on legacy media is painful. Cleaning historical newsletter archives meant dealing with weird broken fonts, missing end links, and fragmented verses that threw off chunk boundaries.
+- Privacy in conversational data is tricky. Stripping PII while preserving who said what in a discussion required building a stable aliasing system so the LLM wouldn't lose track of multi-person dialogue.
+- Large deployments kept failing silently until I added batching limits to the upload pipeline.
+
+**Personal reflection:**
+Moving from a basic RAG script to maintaining a production-grade ingestion pipeline has been a massive reality check. I used to think building RAG systems was mostly about tweaking prompt templates and vector embeddings. In practice, 90% of the work is unsexy data engineering: wrestling with legacy formatting, sanitizing chat logs, fixing pagination bugs, and guarding user privacy. 
+
+Setting up the 50-question evaluation battery was the turning point for me this month. Being able to change the underlying document format to per-paragraph chunks and immediately verify that all 50 test queries still returned accurate citations gave me actual confidence to deploy. It shifted my workflow from "hope nothing broke" to test-driven refactoring.
+
+**What's next:**
+Fix forum attribution edge cases (unnamed quotes and self-references), then update the live notebook system prompts with the new formatting instructions.

@@ -1,0 +1,21 @@
+Raw dev notes -- Ditching plaintext .env for Windows Credential Manager
+
+Project context:
+I've been building a shipping tracking dashboard to aggregate package delivery updates from different carrier APIs into a single clean UI. It started as a quick hack to avoid checking half a dozen tracking sites, but it's grown into a tool I actually rely on daily. Because it's becoming a permanent fixture in my workflow, I needed to stop treating security like an afterthought.
+
+What got done:
+- Ripped out the naive `.env` file reading that was pulling sensitive courier API keys directly from disk in plain text.
+- Swapped secret retrieval over to use native OS storage, specifically targeting Windows Credential Manager through OS keychain bindings.
+- Added an updated `.env.example` file configured with keychain knobs (target names/keys) so the app knows which credential vaults to query without storing raw tokens anywhere.
+- Merged the `feat/secrets-to-keychain` branch into main after verifying fallback handling for missing keys.
+
+What was hard / frustrating / surprising:
+- The hardest part was the micro-panic of realizing how long I’d been playing with fire. `.gitignore` is great, but relying on a plaintext file sitting in your project root is always one bad `git add -f` or accidental backup sync away from disaster.
+- Handling edge cases with native Credential Manager lookups was surprisingly clunky. Distinguishing between "credential doesn't exist yet" and "system API error" took a bit of fiddling so the app wouldn't just crash silently on startup for a new setup.
+- Structuring `.env.example` to clearly explain how to populate the Windows vault without making the setup process feel like a chore.
+
+Personal reflection:
+This was classic "important but not urgent" tech debt that I kept putting off. Taking an hour to finally wire up proper secret management felt immensely satisfying. It's funny how moving a few configuration lookups from disk to the OS vault makes the whole codebase feel ten times more professional. It reminded me that building good habits in personal projects directly impacts how I think about system design at scale.
+
+What's next:
+Implement rate-limiting and exponential backoff on the tracking API updates so I don't hit carrier request limits.

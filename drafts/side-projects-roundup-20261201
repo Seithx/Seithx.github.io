@@ -1,0 +1,21 @@
+Raw dev notes -- Scratching Small Itches: System Utilities, Privacy Tweaks, and Transcript RAG
+
+**Background**
+Lately I’ve been bouncing around a cluster of tiny utility repos designed to fix minor personal annoyances or experiment with practical data setups. These aren't big polished products—just micro-tools built to solve immediate problems in my daily workflow, like automating system tweaks or organizing video transcripts for quick search. Doing these mini-sprints keeps my hands dirty across shell scripts, browser extensions, and data pipelines without the pressure of a massive roadmap.
+
+**What got done**
+- *API Key Hygiene & Repo Safety*: Cleaned up my Google Recorder CLI repo. Replaced a hardcoded API key with an environment variable loader (long overdue) and wrote clear docs detailing the security checklist required before making the repo public.
+- *RealVNC Privacy Monitor*: Created a local screen privacy monitoring script for RealVNC setup. Hardened the installer so it's fully idempotent and safe to re-run directly from the installation target directory without overwriting configs or breaking existing symlinks.
+- *Transcript RAG Pipeline*: Processed a batch of Thomas Sowell content covering 89 videos. Extracted text, assigned speaker tags, and split everything into optimized text chunks tailored for vector search and RAG retrieval.
+- *YouTube Background Play*: Built a targeted browser extension and matching userscript to keep audio playing smoothly when managing background tabs.
+
+**What was hard / surprising**
+- Catching that hardcoded API key was a real facepalm moment. It’s always humbling to realize how easy it is to drop sloppy security practices into "quick local scripts" that eventually end up on GitHub. 
+- Writing idempotent shell scripts always takes three times longer than expected. Handling relative paths when someone runs `./install.sh` from inside the target directory vs outside forced me to actually test failure modes properly.
+- Chunking audio transcripts for RAG isn't just arbitrary character counts. Balancing speaker turns so the context didn't get sliced mid-sentence took some trial and error across 89 video transcript files.
+
+**Personal reflection**
+I used to feel guilty about context-switching between four completely different minor projects in a short period, but honest side-project work usually looks like this. It felt great to finish several small, functional codebases instead of leaving half-baked ideas lying around. The biggest takeaway here was basic engineering discipline: even on a tiny weekend project, you have to treat your secrets, installers, and data structures like someone else is going to run them tomorrow. 
+
+**What's next**
+Hook up the transcript RAG chunks to a quick local vector DB to test retrieval accuracy against real questions.
