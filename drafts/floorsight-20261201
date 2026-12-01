@@ -1,0 +1,21 @@
+Raw dev notes -- Taming Secrets: Moving from `.env` Chaos to OS Keychain
+
+**Background / What this is:**
+FloorSight is a video analysis system I've been building to process video footage and extract automated spatial insights. It has reached the point where it relies on multiple backend services and external APIs, which meant my local setup was becoming a messy minefield of plain-text secrets and `.env` files sitting around on disk.
+
+**What got done this week:**
+- Shifted local dev secrets out of plain text and integrated native OS Credential Manager / keychain support.
+- Startup ordering: Hooked credential loading directly into the boot sequence right *before* Pydantic `Settings()` initializes, so Pydantic still handles parsing and validation without needing raw keys on disk.
+- Updated `.env.example` with explicit keychain configuration knobs so setup isn't a guessing game.
+- Implemented a critical fix for production: forced the application to fail closed if secure secret loading fails, preventing the app from booting in a degraded or unsafe state.
+
+**Struggles & Unexpected Stuff:**
+- Pydantic's initialization order bit me early on. Pydantic settings classes tend to evaluate immediately if you aren't careful with import structure. I had to explicitly orchestrate pulling secrets from the OS Credential Manager into environment memory *before* Pydantic constructed its settings object, otherwise it kept defaulting to empty values.
+- Balancing local dev ergonomics against production security was tricky. In dev, a missing key should give a helpful error message; in prod, any failure in secure credential loading *must* halt the process immediately. 
+- Catching my own mistake in the fail-closed logic was a bit humbling. My initial pass had a quiet fallback that would have let the service launch with missing configs in production if the keychain loader threw an exception. Glad I caught it and forced a hard crash instead.
+
+**Personal Reflection:**
+Secret management is usually one of those admin chores I keep pushing down the backlog because building actual video features is more fun. But leaving raw keys in local files was giving me constant micro-anxiety whenever I touched config code. Setting up proper OS-level credential management feels like a real milestone for this project. Working through the fail-closed logic also shifted my mindset on defensive programming—it's not just about stopping bugs, but making sure the application actively refuses to run when safety guarantees aren't met.
+
+**What's next:**
+Clean up the video processing pipeline error handling and add basic retry logic for frame extraction.

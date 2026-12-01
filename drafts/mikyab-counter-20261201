@@ -1,0 +1,24 @@
+Raw dev notes -- When Git becomes your database (and why that's a terrible idea)
+
+**Background:**
+This project started as a super simple, zero-backend event/hit counter script. I wanted a lightweight way to keep track of counts without having to spin up a dedicated database or pay for hosted infrastructure. The quick-and-dirty idea was just to store the current tally in a `count.json` file inside the repository and update it programmatically whenever an event fired. 
+
+**What was done in this period:**
+* Literally just state updates. 
+* Dec 1st was a spam fest of automatic writes updating `count.json`.
+* Script pushed dozens of individual commits directly to main every time the counter incremented.
+* No actual code/feature changes, just raw data churn.
+
+**What was hard / surprising:**
+* The git history is completely ruined. Looked at `git log` today and it's just a wall of 50 identical `update count.json` commit messages from a single day. 
+* I underestimated how terrible using Git as a key-value store actually is in practice. Every single count increment creates a full commit object. 
+* Ran into dirty workspace issues and potential race conditions when events triggered close together. If two updates hit around the same time, push conflicts happen immediately.
+* Realized that static hosts and auto-deploy pipelines get triggered on *every single commit*, which means running build actions 50 times a day just because a integer went up by one. Absolute waste of CI minutes.
+
+**Personal reflection:**
+* Honestly felt a bit embarrassed looking at the commit tree. It's a classic case of trying to be "clever" to avoid setting up a real database, only to create a messier problem.
+* I fell into the trap of premature simplicity—thinking "I don't need a DB, I'll just write to a file!" without thinking through how version control actually works. 
+* Good learning experience about boundaries: source control is for code and history, not ephemeral application state. It’s okay to start small, but abusing git to store rapidly changing runtime numbers is definitely a anti-pattern I won't repeat.
+
+**What's next:**
+Migrate the counter logic away from JSON file commits and set up a proper external key-value store (like Redis or Cloudflare KV).

@@ -1,0 +1,24 @@
+Raw dev notes -- GPU Sleep Hacks, Hallucination-Free Transcripts, and UI Consolidation
+
+**Background**
+This repo powers our on-premise AI platform—a suite of self-hosted microservices covering local LLMs, document generation/translation, internal RAG search, and speech-to-text. It exists to provide our internal team with fast, secure, self-hosted AI tools running on our own hardware without relying on cloud providers or leaking internal data.
+
+**What was done**
+- Built a GPU slice manager leveraging vLLM's sleep mode: slashed cold-start wake times from 211 seconds down to under 0.4s (and ~0.97s on 70B models), freeing ~39GB of VRAM per idle node.
+- Shipped server-side RTL document creation (Word, PDF, slide decks) directly out of chat responses with short-term file retention.
+- Benchmarked open-source FP8 model swap candidates (Gemma FP8 variants vs Qwen) using gold-standard eval datasets.
+- Built a strictly constrained transcript word-substitution engine: forces the LLM to act purely as a phonetic spelling fixer without altering sentence structures or inventing dialogue.
+- Consolidated legacy standalone web chat UIs into one unified internal web portal, retiring old standalone surfaces and adding auto-retries during model restarts.
+- Hardened ops & deployment pipeline: updated 20+ deploy scripts to verify container SHA digests instead of trusting floating tags, built an automated cluster component watcher, and set up Kubelet graceful shutdowns.
+
+**What was hard or surprising**
+- Qwen 27B kept throwing mysterious service timeouts during evaluation. Turns out it wasn't a network issue—the Mamba-hybrid architecture combined with prefix caching was silently crashing vLLM. Ended up deleting the model entirely and adding checks to confirm experiments actually ran.
+- LLMs are dangerously loose when editing audio transcripts. Giving an LLM open-ended instructions to "clean up transcription errors" led to blatant fabrications of meeting content. Pivoting to a strict, single-word substitution engine with Hebrew prefix rules and vocabulary constraints was tricky but necessary.
+- Evaluators can lie to you: realized three of our benchmark "gold" answers double-counted data in totals rows, meaning our baseline scores were wrong. Had to void the old bake-off scores, fix the data parsing, and re-baseline everything.
+- Image tags were silently failing us in production—nodes weren't pulling updated containers because the tag string hadn't changed. Had to build SHA digest verification into the shared deploy scripts.
+
+**Personal reflection**
+This stretch was a chaotic blend of unsexy platform engineering and delicate prompt/eval tuning. Spending days fighting Docker digest drift or fixing broken gold answers isn't headline work, but seeing our vLLM cold-start drop from nearly 4 minutes to 400 milliseconds was super satisfying. It reinforced a huge lesson for me: building reliable internal AI isn't just about pulling down bigger open-source models—it's 90% runtime optimization, exact evaluation harness design, and putting strict guardrails around LLM outputs so they don't hallucinate in front of real users.
+
+**What's next**
+Set up OS-level outage watchers and run WhisperX benchmarks for the transcription pipeline.

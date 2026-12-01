@@ -1,0 +1,23 @@
+Raw dev notes -- When silent sync failures bite back (fixing broken scrapers)
+
+**Background**
+This project is a small personal aggregator script I built to sync Halachic Q&As and articles from a specific online rabbinic archive into my own local database. I reference these rulings pretty often, so having a clean, searchable local index saves me from navigating slow site UIs every time I need to look something up. It runs on a scheduled sync job to pull in new content as it gets published.
+
+**What was done**
+- Sep & Oct 2026: Routine sync runs picked up new Q&A entries as expected without issues.
+- Dec 2026: The source website underwent a major redesign, which broke the scraper.
+- Updated the HTML parsing logic to handle the new site layout and element structure.
+- Refactored the sync routine so it **fails loudly** whenever expected page elements are missing, instead of silently completing a run with zero results.
+
+**What was hard / surprising**
+Updating the parsing selectors for the new HTML layout was easy enough, but the surprising (and frustrating) part was discovering how the failure manifested. Because the old CSS selectors simply returned empty lists on the redesigned site, the script assumed there was just no new content. It logged "0 new articles, 1 Q&A" and exited gracefully with code 0. 
+
+I didn't notice it was broken for a bit because there were no stack traces or errors in the logs. It's a classic reminder of how brittle relying on HTML parsing can be when there isn't a dedicated API. A simple class rename on their end completely blinded my parser without raising a single alarm.
+
+**Personal reflection**
+I fell right into the trap of writing overly "forgiving" code. I used to think swallowing errors or returning empty fallbacks was defensive programming because it kept cron jobs from crashing. This bug made me realize that hiding failures is actually way worse than a crash. 
+
+Refactoring the code to fail explicitly—asserting that required DOM nodes exist before parsing—felt like a good mindset shift. If the structure changes, I *want* the script to blow up loudly so I actually know it needs attention. Moving from "keep running no matter what" to "fail fast and fail visibly" is definitely a milestone in how I think about building resilient scripts.
+
+**What's next**
+Hook up automated push/email alerts when the script fails loudly so I don't have to manually inspect execution logs.

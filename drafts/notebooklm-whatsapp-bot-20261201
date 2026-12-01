@@ -1,0 +1,22 @@
+Raw dev notes -- Fighting chat limits, backend outages, and getting banned
+
+**Background**
+I built a WhatsApp interface for an AI notebook service so users can query their custom research documents directly inside their chat app. It started out as a simple tool for myself and friends, but as usage grew, managing chat delivery windows, rate limits, and external service outages turned it into a full-scale backend engineering project.
+
+**What got done**
+- **Message Reconciliation & Recovery:** Overhauled the retry pipeline to handle the strict 24-hour platform messaging window. Questions hit by daily quota limits now enter a "hold" state and automatically resume once the upstream usage meter resets, rather than dropping or sending failure notes.
+- **Observability & Ban Detection:** Added 2-hour automated health checks monitoring number health, quality rating drops, and ban events. Calibrated watchdog alerts to prevent false alarms on slow backend probes.
+- **UX & Localization:** Fixed right-to-left (RTL) text rendering for Hebrew bullet points and citations. Swapped out feedback buttons for a clean reply-quote pattern so users can respond naturally.
+- **Public Stats Infrastructure:** Built a lightweight, public count endpoint to sync total conversation metrics out to a status dashboard.
+- **Rate Limit & Flap Silencing:** Bounded retry backoffs, deduplicated rate-limit notices, and silenced alert noise during known provider flakiness.
+
+**What was hard or surprising**
+- **Getting Banned:** The primary phone number got unexpectedly banned by the messaging provider. I had to instantly migrate the service to a new number and write automated monitoring to page me on quality score drops before full bans happen again.
+- **Watchdog False Positives:** My own monitoring code kept betraying me. The watchdog process was misidentifying slow backend responses as "zombie" processes and killing healthy instances mid-execution.
+- **State Shadowing & Resend Storms:** The 24-hour messaging window led to brutal edge cases. If an answer recovered after a network outage, duplicate deliveries were firing or losing their reply context pointers. I had to refactor the message store to be strictly idempotent so retries wouldn't turn into user-facing spam.
+
+**Personal reflection**
+This period was a real crash course in operational maturity. Building the core AI query features was only about 20% of the effort—the remaining 80% was dealing with state management, rate limits, and hostile platform environments. I used to rely on basic retry loops, but after watching a transient 5xx error cascade into duplicate messages, I learned firsthand why proper state machines and idempotency guards are non-negotiable for real-world bots.
+
+**What's next**
+Finish migrating the core AI wrappers over to the new VPS instance and clean up the citation pipeline.

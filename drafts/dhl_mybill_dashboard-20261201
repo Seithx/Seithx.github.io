@@ -1,0 +1,20 @@
+Raw dev notes -- Moving off plaintext .env files (finally using OS Keychain)
+
+**What this project is and why it exists:**
+I've been building a dashboard tool that automatically pulls down and aggregates logistics and shipping billing data so our team doesn't have to manually log into portals and export CSVs/PDFs every week. It started out as a crude script to automate invoice tracking, but it's slowly turning into a proper internal dashboard. 
+
+**What I did in this session:**
+- Merged the `feat/secrets-to-keychain` branch into main.
+- Migrated all sensitive portal credentials and API keys away from plaintext local `.env` files and into Windows Credential Manager (and OS system keychains).
+- Updated `.env.example` with new keychain configuration knobs so anyone setting up the project knows how to point to the credential store without dropping raw passwords into local files.
+
+**What was hard or surprising:**
+- Honestly, the hardest part was overcoming my own laziness. Storing credentials in `.env` is so easy during early prototyping that you just keep pushing off doing it right.
+- Getting the configuration toggles cleanly integrated into `.env.example` took a bit of thinking—I needed a clear way to specify *which* credential manager keys to look up without making the app configuration confusing for local testing.
+- Dealing with edge cases when credentials aren't found in the Windows Credential Manager yet—making sure the error messages are actually helpful instead of throwing cryptic OS-level library exceptions.
+
+**Personal reflection:**
+It felt surprisingly great to delete actual plaintext passwords off my disk. Every time I shared my screen or committed code in the past, there was always that tiny split-second panic of "did I just leak a secret?" Even though `.env` was in `.gitignore`, it always felt like a ticking time bomb. Taking an hour to hook into Windows Credential Manager properly makes the whole dashboard feel less like a weekend hack and more like production-grade software. It's a small change, but a good reminder that basic security hygiene shouldn't be an afterthought just because a project starts small.
+
+**What's next:**
+Add better error handling and retry logic around the automated invoice parser when network calls fail.

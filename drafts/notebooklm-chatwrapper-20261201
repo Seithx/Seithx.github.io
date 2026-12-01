@@ -1,0 +1,22 @@
+Raw dev notes -- Fighting browser leaks, abandoning rewrites, and surviving UI overhauls
+
+**What this project is & why it exists:**
+I've been maintaining a custom REST API wrapper around a browser-based AI notebook tool that doesn't offer an official developer API. It uses headless browser automation under the hood to manage sessions and translate HTTP requests into browser actions. It’s high-maintenance, but it bridges a critical gap for a few of my self-hosted side projects.
+
+**What got done (Aug - Dec):**
+- **Architecture explorations:** Investigated a major refactor—tested hybrid token-authentication models and built a shadow pooled service for parallel request handling. 
+- **Lifecycle & stability:** Added proactive browser recycling (retiring Chrome instances based on age/request budgets) and cookie persistence so restarts don't trigger re-auth churn.
+- **Upstream breakage fixes:** Recovered from a massive upstream UI rebrand that broke `/chat` endpoints, redirects, and unattended headless logins. Built diagnostic tools to inspect raw browser profile states.
+- **Features & API improvements:** Added full citation extraction, a source full-text endpoint, raw response logging for parser testing, and proper HTTP 429 rate-limit detection + usage metering.
+- **Housekeeping:** Fixed watchdog scripts for headless environments and scrubbed hardcoded session cookies out of helper scripts.
+
+**What was hard & surprising:**
+- **The abandoned migration:** I spent almost two weeks building a pooled microservice replacement, getting parallel token minting and keyring integration working, only to realize per-user conversation isolation on a shared upstream notebook was fundamentally unsolvable in that architecture. I had to kill the whole branch.
+- **Auth quirks:** The hybrid auth prototype (minting tokens to inject into browser sessions) failed because API-valid cookies turned out not to be browser-valid. 
+- **Browser degradation:** Chrome silently wedges or leaks memory over time. Moving from reactive error-recovery to aggressive proactive restarts (every ~35 minutes) fixed this, but only after I made sure session state persisted across restarts to avoid auth loops.
+
+**Personal reflection:**
+Sunk cost fallacy hit me hard in August. Deleting two weeks of microservice work after discovering a fundamental flaw in conversation isolation hurt, but keeping that code around would have compromised user data separation. The ironic lesson was that I didn't even need the big rewrite—proactive browser recycling and proper error classification (treating usage limits as 429s instead of system crashes) solved almost all my reliability issues. It was a good reality check: test core architectural assumptions early, and don't underestimate simple operational fixes over complex rewrites.
+
+**What's next:**
+Use the raw reply capture logs to tweak parser edge cases and monitor the new usage-metering endpoints.

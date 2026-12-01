@@ -1,0 +1,24 @@
+Raw dev notes -- Payload Bloat, Layer Crowding, and Zero-Hallucination Retrieval
+
+**Background**
+I'm building a specialized RAG engine for dense, multi-layered Talmudic literature (Gemara text combined with Aramaic translations and medieval commentaries like Rashi and Tosafot). The goal is absolute retrieval precision and zero-hallucination Q&A, where queries need to accurately pull from specific layers or page references without mangling citations.
+
+**What was done**
+- Discovered and fixed a massive ingest bug: 98.2% of the Aramaic layer payloads in Qdrant were duplicated (Rashi and Tosafot were getting doubled mid-build too). Added strict duplicate-text guards and rebuilt clean vector collection `v4`.
+- Handled embedding API quotas correctly after learning the rate limit counts individual texts, not batch HTTP calls. Verified payload fixes against Sefaria (100/100 segments).
+- Evaluated `shas-kg` and Mafteach HaShas for graph context, deciding to keep them restricted to validation/registry use rather than full graph traversal.
+- Built layer-aware routing: if a user asks for a named daf or specific commentator, the router fetches that entire text layer or daf directly instead of slicing standard 4-segment chunks. Bypassing redundant steps yielded a 6x speedup.
+- Added a pre-query citation scan using Gemini Flash-Lite to parse tricky ref notation (like `./:` amud conventions) that regex missed.
+- Set up runtime retrieval confidence scoring (AUC 0.748) to separate hits from misses per question type, after realizing standard Ragas metrics weren't calibrated for reference-free query-time use.
+- Built a blind-judging ship-gate runner: 92 answers tested on the production path resulted in 0 wrong answers and 0 fabricated citations across multiple runs.
+
+**What was hard or surprising**
+- Finding out the database was 98% duplicated was an embarrassing moment. I was spending time trying to figure out why `v2` was beating `v3` by 6 to 10 points, only to realize the vector space was completely crowded by duplicate payloads.
+- Commentary out-scoring the root Gemara text on raw cosine similarity was tricky. It caused "layer crowding" where commentary drowned out the underlying primary source text. 
+- Writing citation regex by hand was a constant trap. I kept patching edge cases until I finally locked down a shared test suite and brought in a small LLM pre-scan for the messy formats.
+
+**Personal reflection**
+This week was a huge lesson in data hygiene over fancy math. I spent days suspecting model performance or vector distance issues when the real problem was just dirty ingest duplication and bad layer routing. It felt incredible to go from guessing why retrieval was off to having an automated ship gate where 92 complex questions came back with zero hallucinations and whole-daf context intact.
+
+**What's next**
+Stress-test the pre-query pipeline and retrieval thresholds against messy, multi-turn user conversations.

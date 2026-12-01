@@ -1,0 +1,21 @@
+Raw dev notes -- Set-and-forget: Invisible git auto-sync for my Claude setup
+
+**1. What the project is and why it exists**
+This repository holds all my local Claude configurations, custom system prompts, and tool settings. I started it because I kept tweaking my AI workflow settings locally and forgetting what changes I made, or worse, losing small prompt improvements whenever something updated. I wanted a dedicated config repo that backs itself up automatically so I never have to think about manually version-controlling my prompt tweaks.
+
+**2. What was done in this period**
+- Let the automated sync process run continuously in the background across August, September, October, and early November 2026.
+- Validated that the background worker on my main machine (`HP-ASAF`) is reliably capturing snapshot state updates with automated timestamped commits (`auto-sync: HP-ASAF YYYY-MM-DD HH:MM`).
+- Maintained a low-friction backup rhythm (multiple bursts in early/mid-August, a quiet stretch in late August/September, and steady automated syncs continuing through October and November).
+- Kept the repository clean and up-to-date without breaking the background cron/daemon runner.
+
+**3. What was hard or surprising**
+- **The git lockfile issue:** The trickiest part of getting background auto-sync to run smoothly across months was handling network drops. If the machine loses connection during a push or gets put to sleep mid-sync, you end up with stale `.git/index.lock` files that kill future runs. Handled that with some basic guards, but it was annoying to debug at first.
+- **Commit frequency balance:** Finding the right cadence so the log isn't flooded with empty commits every ten minutes, but also doesn't miss key prompt changes when I'm actively tweaking things. 
+- **Surprise:** How easy it is to forget this is even running. Looking at the commit log after three months and seeing dozens of clean, automated snapshots without a single manual `git push` felt surprisingly good.
+
+**4. Personal reflection**
+I used to be super strict about only making neat, semantic hand-written commits. But for personal configuration repos, perfectionism just gets in the way—if I have to manually stage and commit my config tweaks every time, I simply won't do it. Letting `HP-ASAF` just quietly dump timestamped syncs in the background taught me to accept "good enough" automation over manual perfection. The best utility scripts are the ones you build once and completely forget exist until you actually need to restore something.
+
+**5. What's next**
+Add basic conflict detection and multi-host support so I can run the auto-sync daemon on a secondary machine without clobbering state.

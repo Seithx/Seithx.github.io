@@ -1,0 +1,23 @@
+Raw dev notes -- Windows Keychain, Gemini Failovers, and Building a Shabbat-Aware WhatsApp Assistant
+
+**1. Background (What & Why)**
+My Personal Information Hub is a self-hosted automation system running locally to manage my daily life. It orchestrates personal WhatsApp notifications, LLM-generated daily/weekend digests, task reminders, and content pipelines (like fetching weekly drashot). I built it to keep my personal data private, learn backend operations, and build custom tools tailored to my routine without relying on generic SaaS subscriptions.
+
+**2. What was done (Aug – Dec 2026)**
+- **Secrets & Infrastructure Security**: Migrated all local configuration from flat `.env` files into Windows Keychain with Python wrapper scripts. Added fail-loud variable checks (`${VAR:?}`) in Docker Compose so services crash immediately instead of silently booting up with empty credentials.
+- **LLM Cost & Failover Engineering**: Added auto-failover on HTTP 429 rate-limits (falling back from free tier to paid keys), hooked up Gemini Batch API for ~50% cheaper summaries, built a 6-model fallback ladder, and pinned updated models to replace deprecated preview endpoints.
+- **Natural Language Hebrew Reminders**: Implemented full WhatsApp reminder workflows (`/remind`, repeating schedules, snooze/cancel options via replying "בטל", Shabbat safety checks so recurring reminders skip Shabbat, `@group` targeting, and forwarding quoted messages).
+- **Resource Hygiene & Observability**: Diagnosed container memory bloat and capped native allocation using `MALLOC_ARENA_MAX=2`. Added machine-level watchdog logs, backup retention pruning, Docker image cleanup, and fallback Pushover alerts for host outages.
+- **Digest & Layout Polish**: Fixed RTL (Right-to-Left) rendering for mixed Hebrew/English text, merged weekend digests into a single post-Shabbat summary, and moved message counts out of the prompt so Python handles metadata instead of the LLM.
+
+**3. Struggles & Surprises**
+- **The C-Level Memory Trap**: Spent days chasing container RAM growth where Node/Go heap metrics looked totally fine. Discovered glibc arena allocation was fragmenting memory under load—setting `MALLOC_ARENA_MAX=2` solved it instantly.
+- **LLM Deprecation Pace**: API models disappear or change fast. Preview models get retired without long notice, and flash-lite models get hard shutdown dates. Building a dynamic model ladder was mandatory to avoid broken pipelines.
+- **Trusting the LLM with Metadata**: I originally let Gemini state how many messages it processed in the summary, but it hallucinated counts constantly. I learned to never let the model report system facts; code must inject that header metadata.
+- **RTL and Hebrew Edge Cases**: Handling text direction in WhatsApp when lines start with English words was surprisingly tricky, requiring explicit Unicode RTL markers inserted after bullet points.
+
+**4. Reflection**
+This stretch pushed me from writing "happy-path code" to thinking like an systems engine operator. When a system runs 24/7 on your home setup, silent failures (like Docker starting with blank variables or rate limits breaking a morning summary) are real headaches. Fixing memory allocators and secret stores isn't as glamorous as building AI features, but making the platform rock-solid made me feel like a much more mature engineer. Building tools tailored to my actual cultural and personal rhythm (like Shabbat schedules and quick Hebrew replies) made the maintenance work feel incredibly rewarding.
+
+**5. What's next**
+Fix remaining contact name resolution bugs in reminders and prep the engine for a Hetzner VPS migration.

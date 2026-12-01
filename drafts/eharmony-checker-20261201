@@ -1,0 +1,25 @@
+Raw dev notes -- Wrangling Israeli Holidays & Simulation Tools in My Attendance Checker
+
+**Background:**
+I built a personal utility script to track open reporting periods for my work hours and send me automated email alerts so I don't miss deadlines or mess up my logs. It's meant to take the cognitive load off remembering when reporting windows open and which days actually count as working days.
+
+**What was done in this period:**
+- Switched email alerts over to the Gmail web API, making notifications much more reliable and limiting alerts strictly to open-period dates.
+- Integrated Hebcal to pull Israeli holiday data and automatically label flagged days.
+- Updated working-day logic to handle complex holiday rules: Chol HaMoed, Erev Chag, and Tisha B'Av are now explicitly treated as non-working days off.
+- Enhanced the alert emails to list ignored holiday days off so I can see *why* a specific date was omitted from the count.
+- Built a dedicated holiday simulation script to run tests across dates, which helped me find and fix two tricky holiday edge cases.
+- Added a quick TODO for a future GPS auto-fill idea.
+
+**What was hard or surprising:**
+- Hebrew calendar rules are a total rabbit hole. Standard date math is already annoying, but figuring out how to handle half-days, holiday eves (Erev Chag), and intermediate days (Chol HaMoed) alongside work-period windows was way harder than expected.
+- I totally underestimated edge cases. I thought my holiday logic was solid until I built the simulation script and ran it against different dates. It immediately flagged two weird bugs where dates were getting misclassified.
+- Setting up the Gmail API had a bit of initial setup friction compared to basic mail scripts, but it was worth it to cut down on false alerts.
+
+**Personal reflection:**
+- Building the holiday simulation script was the biggest win here. In the past, I probably would have just clicked around manually, but writing a little internal simulator saved me from subtle bugs that would have messed up my reports weeks from now.
+- It was a great reminder that even for tiny personal tools, writing proper test/simulation utilities pays off almost immediately when business logic gets messy.
+- I definitely have a fresh appreciation for why date and calendar programming is universally hated in dev communities!
+
+**What's next:**
+Investigate adding a GPS auto-fill feature to automatically suggest location-based attendance entries.
