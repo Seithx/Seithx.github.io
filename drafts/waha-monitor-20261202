@@ -1,0 +1,22 @@
+Raw dev notes -- Quiet Failures and Dead-Man Switches with Healthchecks.io
+
+Quick Context:
+My Personal Information Hub is a self-hosted central brain for my personal data, background automations, and weekly summaries. I started it to aggregate everything I care about into one clean dashboard instead of relying on half a dozen third-party SaaS apps. But running cron jobs and daemon processes in the background has a dirty secret: they love to fail completely silently without telling anyone.
+
+What got done:
+- Integrated Healthchecks.io heartbeats across the hub's scheduled tasks to catch silent script deaths.
+- Built/refactored a shared ops helper module so I don't keep copy-pasting HTTP ping logic across different jobs.
+- Wired up the weekly summary job (the "drasha") to report its execution status through the shared ops helper (#82).
+- Implemented a 5-minute "watchdog" dead-man ping to ensure the core daemon process is actually alive and running loops (#83).
+
+Struggles & Unexpected stuff:
+- Honestly, the hardest part was confronting how lazy I’ve been with monitoring my own code. I realized recently that one of my scheduled tasks had been crashing silently for almost a month, and I had no idea. Classic developer delusion: "it ran locally once, so it's fine forever."
+- Pulling the ping logic out into a shared ops helper took a bit of discipline. I was tempted to just write a quick inline HTTP request in the watchdog script, but I forced myself to build a reusable helper that handles status payloads, timeouts, and error handling cleanly.
+- Getting the watchdog timing right was slightly trickier than expected—a 5-minute dead-man switch is unforgiving if there's a tiny network blip or high CPU spike on my home server. I had to tune the grace period in Healthchecks.io so I don't get spammed with false positives.
+
+Reflection:
+- It feels weirdly satisfying to work on unsexy operational plumbing. Usually I just want to ship shiny frontend features, but setting up dead-man switches makes the project feel reliable and production-grade.
+- Lesson learned: If a background job doesn't report its death, you should assume it's already dead. I used to think adding telemetry to personal side projects was enterprise overhead, but peace of mind is worth the small effort of writing a helper module. Moving from reactive ("why is this data missing from three weeks ago?") to proactive monitoring is a big personal win for my engineering habits.
+
+What's next:
+Hook up the remaining nightly sync jobs to the ops helper and configure alerts to ping my chat app when a check-in is missed.

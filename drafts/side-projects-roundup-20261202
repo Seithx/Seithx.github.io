@@ -1,0 +1,19 @@
+Raw dev notes -- Stop Letting Side Projects Die in Silence (Adding Monitoring & Ops Helpers)
+
+**Background & Purpose**
+Over the past few months, I've accumulated several background scripts, site sync tasks, and library watchers running across my machine and scheduled workflows. They were working fine on the surface, but I had a growing problem: if a job silently crashed or failed to resolve dependencies, I had zero idea unless I manually checked log files. I set out this week to establish a lightweight monitoring standard across all my personal scripts so I actually know when things break.
+
+**What was done**
+- **Unified Ops Helper:** Built a small helper module in my shared operational toolkit (`ops-kit`) that wraps both Pushover notifications and Healthchecks.io heartbeats into a single call for background PC jobs. Now one snippet handles success pings and failure alerts.
+- **Tighter API Wrapper Watcher:** Updated the watch script in my browser automation API wrapper so it explicitly fails when version dependencies can't be resolved, instead of swallowing the issue. Added Healthchecks.io pinging to this workflow so missing runs trigger an alert.
+- **Content Sync Monitoring:** Wired up Healthchecks.io monitoring into my site content sync script. Verified it working during a run where it synced 1 new article (and 0 Q&As).
+
+**What was hard or surprising**
+- Discovering how easy it is to write "silent failures." In the browser wrapper watcher, unresolved versions were basically ignored by the old control flow. I had to rethink the error state handling to ensure the script threw an actual failure code before trying to ping the heartbeat service.
+- Standardizing the heartbeat logic across different script types took more thought than expected. Some scripts run as quick cron tasks, others watch for upstream version changes. Creating a single helper that felt clean to import everywhere meant paring down the API to just what was strictly necessary (heartbeat ping + Pushover alert on exception).
+
+**Personal reflection**
+It’s crazy how much peace of mind a simple "dead man's switch" service gives you. Moving from "I hope that script ran today" to getting an active notification (or a missing heartbeat alert) feels like a major milestone in my personal dev workflow. I used to treat my side scripts as "fire and forget," but taking the time to write dedicated ops helpers makes the whole setup feel professional and maintainable rather than a pile of fragile hacks.
+
+**What's next**
+Audit my remaining background cron jobs and convert them all to use the new unified heartbeat helper.

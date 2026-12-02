@@ -1,0 +1,23 @@
+Raw dev notes -- When Git turns into a messy database
+
+**Background**
+This project is a tiny hit-counter utility I put together to track usage metrics and hits across my side projects without relying on bloated third-party analytics platforms. I wanted the lightest possible setup: no complex infrastructure, no external database to manage—just incrementing a counter and keeping track of the tally.
+
+**What was done**
+- Wired up automated updates to record state changes directly in `count.json`.
+- Logged dozens of count updates over the course of the day as events rolled in.
+- Maintained the persistence file via direct commits to keep the state in sync.
+
+**What was hard / surprising**
+- Opening git log and seeing a wall of identical "update count.json" commits is pretty embarrassing. It totally polluted the repository history.
+- If I ever need to debug real code changes in this repo, good luck digging through 50+ automated JSON commit messages to find anything useful.
+- Git is designed for versioning source code, not handling high-frequency state updates. Storing dynamic application state directly in git commits seemed lazy and clever at first, but it immediately felt like an anti-pattern once the commits started piling up.
+- Dealing with potential race conditions and push conflicts when automated writes happen close together was a headache I didn't plan for.
+
+**Personal reflection**
+- I felt a bit foolish watching my commit graph light up green just because a JSON file was bumping numbers every few minutes. It's a classic example of taking "minimalism" so far that it turns into bad engineering.
+- Key takeaway for me: learn the boundary between config/static assets and runtime state. Using Git as a key-value store works in a pinch for tiny static sites, but it scales horribly even for a simple counter.
+- It was a good humbling moment. I thought I was saving time by avoiding a real datastore, but I just ended up creating commit noise and fragile automation.
+
+**What's next**
+Move the count state out of Git and into a simple serverless KV store so the repo history stays clean.
