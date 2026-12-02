@@ -1,0 +1,23 @@
+Raw dev notes -- Ops Peace of Mind and Trimming the Digest Noise
+
+**What the project is & background:**
+Building out a RAG knowledge base pipeline to automatically ingest, process, and index project updates and technical docs. The end goal is to have an automated hub where knowledge gets indexed continuously without me having to manually format or upload things. But for a pipeline to be useful, the background jobs actually need to run reliably without silently dying in the dark.
+
+**What was done in this sprint:**
+- Built a GitHub Digest feature to pull daily/weekly activity summaries so I can track project movement.
+- Set up `watchlist.txt` for explicitly tracked items, plus updated `involved_items` handling for GitHub issues and discussions.
+- Split the digest schedule: Mon-Sat runs only send important updates to avoid notification spam, while Sunday gets the full weekly roundup.
+- Fixed a bug where file contents were duplicating inside the generated digest output.
+- Hardened daily deployments: wired up Pushover notifications on deploy failure, including catching failed `git pull` steps.
+- Integrated Healthchecks.io heartbeats across daily sync and digest jobs using a shared ops helper so jobs ping home when they complete.
+
+**What was hard or surprising:**
+- Silent failures are terrifying. I realized my background syncs could fail at the `git pull` step or just freeze, and unless I checked logs manually, I'd have no idea the pipeline was stale ("running blind"). Setting up the dead-man's switch with Healthchecks.io was essential.
+- Digest filtering is a balancing act. The first pass dumped way too much raw activity, which defeated the purpose of a quick update. Switching to a daily high-priority vs. weekly broad summary took a bit of logic restructuring in the workflow.
+- Got caught by a silly text formatting bug where file contents were appending twice into the digest string. Classic off-by-one / loop scope mistake that had me scratching my head for a minute.
+
+**Personal reflection:**
+This week felt less like "cool AI/RAG feature work" and more like growing up as a developer. In the past, I’d build the core logic and completely ignore ops, monitoring, or failure alerts until everything fell apart. Setting up Healthchecks.io heartbeats and Pushover notifications makes the whole pipeline feel real and maintainable. It's super satisfying knowing that if a script breaks at 2 AM or git fails to pull, my phone will actually tell me instead of me discovering it three weeks later.
+
+**What's next:**
+Tweak the digest filtering rules so high-priority issue discussions get summarized even cleaner.

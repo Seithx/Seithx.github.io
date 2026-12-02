@@ -1,0 +1,21 @@
+Raw dev notes -- Ops Hygiene, Silent Failures, and Privacy Boundaries
+
+**Background**
+I've been building and maintaining a RAG (Retrieval-Augmented Generation) knowledge base pipeline that processes and indexes documents and transcripts for downstream querying. It started off as a simple batch script, but as the amount of ingested text grew, keeping the daily sync jobs reliable and data properly segregated turned into a proper infrastructure chore. The whole point of this project is to keep our vector store up to date automatically while ensuring private content stays strictly where it belongs.
+
+**What was done**
+- Set up a timeout alert for daily deploys: if a job hangs and hits 90 minutes, it now fires off an alert instead of spinning indefinitely (#118).
+- Did a data privacy audit and locked down routing: private transcripts are now strictly restricted to the closed notebook environment so they don't get mixed into general ingest jobs (#119).
+- Standardized heartbeat monitoring: integrated `healthchecks.io` across our daily deploy scripts using a shared ops helper rather than scattered ad-hoc pings (#120).
+- Made sync and number-health runs fail loudly ("go red") whenever they run blind or lose visibility, ensuring they ping healthchecks.io immediately on failure (#121).
+
+**What was hard or surprising**
+- Silent failures are terrifying in data pipelines. Discovering that sync and health jobs could run "blind"—looking like they succeeded while actually missing critical inputs or failing quietly—was a wake-up call. Making them fail loudly took some refactoring around error states.
+- Auditing the transcript data paths was stressful. Realizing how easy it is for private transcripts to end up in shared pipeline paths if boundaries aren't explicitly enforced made me rethink how we handle dataset context.
+- Migrating scattered monitoring pings to a single shared ops helper for healthchecks.io was tedious, mostly because I had to clean up tech debt from older scripts that handled heartbeats differently.
+
+**Personal reflection**
+This week felt like a shift in maturity for me as a dev. A few months ago, I would have spent all my time tweaking RAG embeddings or prompt templates. But sitting down to write health checks, set timeouts, and enforce strict privacy audits actually felt super satisfying. Knowing that the pipeline won't silently break or leak private transcripts while I sleep gives me a huge sense of relief. Realizing that boring ops work and loud failure modes are what separate real production systems from fragile side projects feels like genuine growth.
+
+**What's next**
+What's next: Clean up chunking logic for large transcript batches now that the pipeline monitoring and healthchecks are rock solid.

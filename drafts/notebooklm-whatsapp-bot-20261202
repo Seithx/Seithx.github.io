@@ -1,0 +1,22 @@
+Raw dev notes -- Keeping Heartbeats Clean (and Secret)
+
+Background / Context:
+I've been working on a WhatsApp bot that bridges chat threads with NotebookLM, letting me query notebook summaries, sources, and notes directly from my phone. It runs continuously as a daemon alongside a chat wrapper service. Since I actually use this every day now, I need to know when it silently dies in the background.
+
+What got done:
+- Integrated external health monitoring via periodic heartbeat pings for both the main bot process and the wrapper service (#97).
+- Immediately caught a security leak: the initial ping setup was dumping full request URIs—including the secret monitoring key—directly into `bot.log`.
+- Refactored the ping logic in PR #98 to use standard library `urllib` instead of the generic HTTP client wrapper, keeping the secret key completely out of application logs.
+
+Struggles & Surprises:
+- Total facepalm moment. I was feeling good about adding proper observability to the project, only to tail `bot.log` and see my secret ping URL sitting there in plain text for every single heartbeat tick.
+- The root cause was the global logger configuration interacting with the HTTP wrapper, which automatically logged outgoing requests at info level. 
+- I briefly tried tweaking logger levels to suppress it, but didn't trust it not to regress later. Dropping down to a barebones `urllib.request.urlopen()` call inside a custom helper turned out to be much safer because it bypasses the global app logger entirely.
+
+Personal Reflection:
+- Big lesson in log hygiene. It's so easy to focus on "did the HTTP request succeed?" while completely ignoring what side effects hit the disk.
+- There's a funny irony in security/reliability work: half the time you try to harden a system, you accidentally introduce a tiny leak if you aren't paying attention.
+- Glad I caught this immediately instead of noticing months down the line. It's also a good reminder that reaching for stdlib (`urllib`) for tiny, zero-dependency side tasks is often better than routing everything through heavy app abstractions.
+
+Next steps:
+- Configure alerting rules on the monitoring dashboard to send push notifications if a heartbeat ping is missed.
