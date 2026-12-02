@@ -73,3 +73,12 @@ jobs:
           git commit -m "feat: auto-generate $count blog draft(s) from recent commits"
           git pull --rebase origin main || git pull --no-rebase --no-edit origin main
           git push
+
+      # Dead-man's switch + failure alert via healthchecks.io (its Pushover integration pages).
+      - name: Ping healthchecks.io
+        if: success()
+        run: curl -fsS -m 10 --retry 3 -o /dev/null "https://hc-ping.com/${{ secrets.HC_PING_KEY }}/gha-blog-generate-drafts?create=1"
+
+      - name: Report failure to healthchecks.io
+        if: failure()
+        run: curl -fsS -m 10 --retry 3 -o /dev/null "https://hc-ping.com/${{ secrets.HC_PING_KEY }}/gha-blog-generate-drafts/fail?create=1"
