@@ -1,25 +1,28 @@
-Raw dev notes -- "The Week of Outages and AI Digests"
+Raw dev notes -- Building a more resilient brain-dump system
 
-Okay, so this "Personal Information Hub" project is basically my attempt to build a hyper-personalized, self-healing digital assistant. It's meant to aggregate all sorts of info – reminders, news, AI research digests – and deliver it to me proactively, mostly through Pushover notifications. The goal is to offload some mental overhead and keep me informed without me having to actively seek everything out. It's all self-hosted, running on a mini-PC, mostly in Docker/WSL2.
+**Project Background:**
+The "Personal Information Hub" is my ongoing side project, essentially a digital brain-dump and summarizer. Its main goal is to pull in all the disparate information I consume daily – articles, notes, random thoughts – and use AI to distill it into coherent, digestible summaries, or "digests," so I don't get overwhelmed. It's my personal attempt to fight information overload and make sense of my digital life.
 
-This past week was a bit of a rollercoaster. The big theme was definitely *reliability* and *resilience*, largely triggered by a nasty outage.
+**What was done in this period:**
+This past week was a bit of a deep dive into making the digest generation more robust and reliable.
 
-First, I finally got around to actually disabling Modern Standby. That thing is a nightmare for always-on systems, causing random hangs. Paired that with a watchdog hang-recovery mechanism. Then, the heartbeat checks for the main system were totally broken – they were repeating indefinitely and not actually checking for *real* success. Fixed that to be a proper success/failure check.
+First up, I had to deal with an external dependency change. The preview AI model I was using for the digest generation (the one that actually does the summarizing) got shut down back in May. Classic. So, the first commit was swapping that out for `gemini-3.1-flash-lite`. It wasn't a huge code change, but it's always a reminder that external APIs are a moving target and you can't get too comfortable.
 
-The biggest headache was a `***` service outage. My client for it was suddenly getting 405 "client-outdated" errors, which meant my daily digest and other integrations just stopped working. This led to a flurry of fixes:
-1.  Upgraded the `***` client library to the latest version, which fixed the 405.
-2.  Implemented a daily version check for `***` to proactively detect if my client is outdated *before* it breaks. This would have saved me a lot of grief.
-3.  Throttled the host watchdog Pushover notifications from every 10 minutes to once an hour. Getting spammed during an outage just adds insult to injury.
-4.  Started thinking about `***` auto-upgrades, but with an LLM gate. I want it to read the release notes and only upgrade if there are no major red flags. This is still a work in progress, tracking flagged issues.
+Then, I implemented a "digest circuit breaker." This was a big one for system resilience. The idea is that if the digest generation process fails `N` times in a row, I want to be notified *once* via email, and then the system should mute any further alerts and stop retrying for a set period. This prevents me from getting spammed with failure notifications and also stops the system from hammering the AI API if something is fundamentally broken. It's about failing gracefully and not making things worse.
 
-Beyond the `***` drama, I spent a lot of time on general system resilience. I got `***` to boot-start properly using S4U (Service for User) so it survives reboots. Docker auto-recovery was another beast: the watchdog now triggers an elevated user-session launch, essentially automating "run as admin" for Docker Desktop if it crashes. Turns out, my previous Docker launcher was killing Docker after 5 minutes because of an `ExecutionTimeLimit` setting – facepalm moment, fixed that to 0. Also added weekly, threshold-gated WSL2 disk compaction, because those VHDXs can get huge.
+I also squashed a pretty annoying bug. During startup, if the system was trying to catch up on any missed digests from previous hours, it had a nasty habit of sometimes forwarding *empty* digests to my various groups (where I consume these summaries). Super unhelpful. I added a guard to prevent any digest from being forwarded if it's empty, which should stop that particular annoyance.
 
-On the content front, I finally integrated "Two Minute Papers" into my daily AI-research digest. It now pulls the RSS, gets the transcript, and uses Gemini to summarize it. Had a minor hiccup with the seen-state path in the Docker container, but that was a quick fix.
+Finally, I did a bit of refactoring and unification. The logic for generating digests was a little scattered, so I pulled it all into one single, guarded function. As part of that, I also added an hourly "yesterday-recovery" mechanism. This means if, for some reason, a digest for the previous day was missed entirely, the system will try to generate it again on the next hourly run. It's another layer of defense against data loss.
 
-**Hard/Surprising:**
-The `***` 405 outage was a real kick in the teeth. It highlighted how fragile these integrations can be and how important proactive monitoring (like the daily version check) is. The Docker auto-recovery and `ExecutionTimeLimit` bug was super frustrating to debug – why was it dying after 5 minutes?! The Windows Task Scheduler and S4U stuff is always a bit of a dark art, but getting it to reliably boot-start was a win.
+**What was hard or surprising:**
+The model deprecation was just... annoying. It's a constant battle to keep up with API changes, and it always feels like a minor setback when you have to drop what you're doing to update a dependency.
+
+The circuit breaker logic was trickier to get right than I initially thought. Defining "N failures," ensuring the "email once" part, and correctly muting *both* alerts and retries without introducing new failure modes took some careful thought and testing. It's easy to over-engineer or under-engineer these kinds of reliability features.
+
+The empty digest bug was a classic "edge case during startup" scenario. It's those little things that make you realize how many assumptions you make when writing code, and how important defensive programming is, especially when dealing with asynchronous processes and external data.
 
 **Personal Reflection:**
-Honestly, this week felt like a lot of firefighting. It's frustrating when core parts of your "always-on" system go down, especially when it's due to external service changes. But it also felt incredibly satisfying to build out these layers of resilience and automation. Every time something broke, I learned a new way to make the system more robust. It's a constant reminder that building reliable systems isn't just about features, it's about anticipating failure and building self-healing mechanisms. I'm getting better at not just fixing the immediate bug, but asking "how can I prevent this class of bug from happening again?"
+This whole period felt like a deep dive into system resilience and defensive programming. From dealing with external API instability to building internal safeguards like the circuit breaker and empty-digest guards, it's all about making the system robust. It's a good reminder that software isn't just about adding features; it's fundamentally about reliability and handling failure gracefully. I'm definitely getting better at anticipating failure modes, which feels like a significant area of growth for me. There's a quiet satisfaction in fixing these kinds of bugs and making the system more dependable, even if it's not the flashiest work.
 
-**What's next:** BlueTTS integration for voice replies and further Docker/WSL2 maintenance.
+**What's next:**
+Next up: improving the content filtering and source management for the digest.
