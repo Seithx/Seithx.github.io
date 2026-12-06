@@ -1,0 +1,20 @@
+Raw dev notes -- Using Git as a database was a hilarious mistake
+
+Background / What this is:
+I wanted a stupidly simple, zero-maintenance counter for my static setup without having to pay for cloud hosting or mess around configuring external databases. My supposedly clever idea was to just store the count state in a `count.json` file inside the repository itself. Whenever an event or hit occurred, an automated script would increment the integer, commit the JSON file, and push it straight back to main.
+
+What got done:
+- Hooked up the automated counter pipeline to write directly to the persistent JSON file.
+- Ran a series of test runs on Dec 6th, triggering dozens of continuous counter increments to test real-time updates.
+- Successfully verified that the end-to-end script works for updating state, resulting in a solid wall of 50 identical "update count.json" commits in a single day.
+
+What was hard / struggles:
+- Opening up my Git history and seeing literally 50 commits back-to-back saying "update count.json" was equal parts funny and horrifying. My commit graph looks completely ruined.
+- Race conditions hit hard. When multiple counter triggers fired off close together, the local script pulled an outdated version of `count.json`, incremented the wrong number, and choked on `git push` because the remote branch had already moved ahead.
+- Git repo bloat. Storing high-frequency state changes in Git creates a new commit object every single time a counter ticks up. It turns out Git is awful at handling frequent micro-writes to a single file.
+
+Personal reflection:
+I feel a bit foolish looking at the repo right now, but honestly, it was a great reality check. It’s one of those "hacky" ideas that sounds brilliant when you're trying to avoid setting up real infrastructure, but immediately falls apart in practice. I was trying to be overly clever by keeping everything zero-dependency inside Git, but I just ended up trading proper data persistence for Git log pollution and push conflicts. It reminded me that just because you *can* use a tool for something doesn't mean you *should*. Git is meant for tracking code history, not acting as a live key-value store for atomic counter increments. 
+
+What's next:
+Rip out the Git commit persistence loop and migrate the counter state to a proper serverless KV store.

@@ -1,0 +1,21 @@
+Raw dev notes -- Automating my Claude config sync (so I stop losing my setup)
+
+**Background**
+I’ve reached a point where my daily coding workflow is heavily tied to my customized Claude setup—system prompts, custom instructions, and local tool configs. The problem was that whenever I moved between my main workstation and my laptop, my setup felt totally fractured and out of date. I started a dedicated config repository so I could treat my AI tooling instructions just like my dotfiles: version-controlled, portable, and reproducible.
+
+**What was done**
+- Set up an automated sync system (`auto-sync`) to automatically commit and push configuration updates from my local machine (`HP-ASAF`).
+- Standardized the repository structure to hold system prompts, custom instructions, and workspace-specific configuration files.
+- Added timestamping and machine-identifier tags to the commit messages to easily track which device pushed the latest changes.
+- Filtered out local session caches, temporary logs, and workspace state, ensuring only actual configuration files are tracked.
+
+**What was hard / surprising**
+- Background git sync scripts sound easy until you actually run them. The biggest headache was handling quiet merge conflicts when I modified a prompt on one machine and forgot to pull on another before the background job kicked in.
+- Deciding what *not* to sync was harder than expected. AI developer tools tend to dump a lot of runtime state and temporary context into their config folders. I almost accidentally committed active API credentials during my first test run because they were buried in a sub-folder settings file.
+- Getting silent git pushes working smoothly in the background without constantly prompting for SSH key passphrases or stalling the terminal session took more tweaking than I care to admit.
+
+**Personal reflection**
+It feels slightly absurd to build meta-tooling just to sync text files for an AI assistant, but honestly, the quality-of-life improvement is massive. Treating AI prompts and persona files like traditional configuration files (just like a `.vimrc` or `.zshrc`) made me realize how tailored my dev environment has actually become over the past few months. Without my specific guidelines and rules loaded, using generic stock AI feels like typing with oven mitts on. Classic developer trap: spending two hours automating a task to save 30 seconds of copy-pasting, but I’m really happy I finally laid down this infrastructure.
+
+**What's next**
+Add a pre-commit hook script to automatically strip out any potential API keys or sensitive project paths before the automated sync runs.

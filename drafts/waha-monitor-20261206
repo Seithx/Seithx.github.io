@@ -1,0 +1,21 @@
+Raw dev notes -- Infrastructure hardening, night shifts, and teaching my watchdog some manners
+
+**Background / Context:**
+My Personal Information Hub is my self-hosted home base for daily data tracking, personal logs, and background automations. It runs on a local Ubuntu server environment where it's supposed to sit quietly in the background, but recently it reached a point where it desperately needed some production-grade resilience to stop eating up disk space and crashing quietly.
+
+**What got done this round:**
+- **Watchdog & Monitoring overhaul:** Built out proper alerting for DB corruption and low disk space, and wired up healthchecks.io pinging. Added a manual maintenance switch and coded logic to hold back backend alerts during Shabbat so my phone isn't buzzing during downtime. Retired an old sentinel script that was just getting in the way.
+- **Database safety & Storage:** Fixed my disk compaction workflow on Ubuntu—it now gracefully stops the app services *before* attempting to shrink the virtual disk. Also moved session state into a persistent Docker named volume to keep container restarts clean.
+- **Automated upkeep:** Changed the clean system restart from a once-a-week Saturday job to a nightly routine at 4 AM. Moved the nightly DB snapshot into a background job, giving it a 90-minute window to finish so it doesn't block the main watchdog thread.
+- **Security hygiene & Docs:** Added log line redaction for watchdog forensics so sensitive tokens don't leak into plain-text error dumps. Finally updated the docs to reflect how the watchdog, health checks, and DB safety scripts actually work.
+
+**Struggles & Unexpected Pain Points:**
+- *The Compaction Trap:* Realized after the fact that shrinking the Ubuntu VM disk space while active services were writing to the DB was a recipe for total state corruption. Having to rewrite the scripts to guarantee graceful stops first was a stressful realization.
+- *Watchdog hanging:* The nightly DB snapshot took long enough that it was causing the main watchdog thread to freeze and miss its normal health reporting window. Wrestling with running it in the background while giving it enough time (settled on 90 minutes) was annoying to test at odd hours.
+- *Forensic log leaks:* Seeing raw log files during debugging and realizing error dumps were capturing sensitive headers was a wake-up call. Writing regex redaction rules for log dumps isn't fun, but essential even for self-hosted stuff.
+
+**Personal Reflection:**
+This sprint felt less like writing fun new features and much more like actual operational engineering. It's easy to build things that work when you're watching them, but making sure a system stays alive at 4 AM without corrupting its own data is a different muscle entirely. Adding the Shabbat alert holds was a nice touch, too—a good reminder that self-hosted tools should respect my personal life rather than demanding 24/7 on-call duty for myself.
+
+**What's next:**
+Run a full recovery drill using one of these new 4 AM DB snapshots to make sure restoring actually works as expected.

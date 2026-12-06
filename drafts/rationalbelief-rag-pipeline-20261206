@@ -1,0 +1,22 @@
+Raw dev notes -- Tightening the Screws on RAG Hallucinations and Pipeline Health
+
+**What this project is & why it exists**
+I've been building a RAG knowledge base pipeline that ingests biographical and historical texts—specifically centered around a rabbi's teachings and life—and indexes them for search and Q&A interfaces. The goal is to provide a reliable, strictly grounded assistant for researchers without allowing the underlying model to drift into hallucination or unverified historical lore.
+
+**What was done in this period**
+- Processed a routine sync run, picking up 1 new post into the system without hiccups.
+- Updated docs to accurately reflect how sync checks operate, aligned source tracking, and hooked up Healthchecks alerts so I actually get notified if the background ingestion job drops dead.
+- Revised system/notebook instructions with a very specific grounding rule: absolute prohibition on unsourced claims regarding the subject's life, explicitly banning *denials* of unsourced claims.
+
+**What was hard or surprising**
+The prompt change (`no unsourced claims... not even denials`) came out of a bizarre hallucination pattern I kept running into. When a user would ask a question about an unverified rumor or historical anecdote, the model would try to be polite and helpful by saying something like: "There is no historical record indicating that the rabbi did X." 
+
+It sounds fine on the surface, but it's actually a major leakage of pre-training bias. The model was introducing concepts (X) that were completely absent from the retrieved context documents just to deny them! It was pulling outside knowledge in order to negate a premise. I learned the hard way that telling an LLM "don't hallucinate" isn't enough; you have to explicitly forbid it from addressing unverified assertions even in the negative. If a fact isn't in the retrieved sources, the model shouldn't even validate the premise by denying it.
+
+Also, setting up proper healthcheck alerts for the sync pipeline was overdue—silent background failures are a slow poison for vector DB consistency.
+
+**Personal reflection**
+Prompt engineering for high-stakes biographical data feels less like software engineering and more like writing air-tight legal contracts. You're constantly trying to outsmart an entity whose default mode is to be a crowd-pleasing conversationalist. I used to think that just dropping documents into a RAG context window was 90% of the battle for accuracy, but the guardrails around *what the model is allowed to acknowledge* are just as crucial. It's a bit humbling seeing how easy it is to leak unverified info into an output under the guise of "setting the record straight."
+
+**What's next**
+Build a small automated test suite of trick queries to verify the model refuses to confirm or deny unsourced biographical claims.
