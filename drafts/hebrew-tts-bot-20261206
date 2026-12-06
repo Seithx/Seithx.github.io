@@ -1,0 +1,21 @@
+Raw dev notes -- Disaster recovery drills, fail-loud monitoring, and Shabbat rules
+
+**Context / Background**
+I've been maintaining a Hebrew Text-to-Speech (TTS) bot service that handles audio synthesis and event notifications. While the core TTS feature set is working, keeping the underlying infrastructure resilient without spending hours on manual server management has been an ongoing struggle. This dev sprint was focused entirely on operational maturity: automated backups, self-testing disaster recovery, and smarter alert logic.
+
+**What got done**
+* **Backup & Restore Pipeline:** Implemented full server deployment, backup, and restore workflows managed via GitHub (#69). Configured the server to trigger its own nightly backups (#74), and fixed backup sanity checks along with drift self-reporting (#71).
+* **Self-Cleaning DR Rehearsals:** Built automated restore rehearsals where the test routine verifies the backup and then programmatically deletes its own test server upon completion (#73). Updated DR documentation accordingly (#72).
+* **Test Runner Standardization:** Ensured deployment tests run cleanly under `pytest` (#70).
+* **Monitoring & Alerting Logic:** Rewrote the monitor behavior so that if it loses visibility ("goes blind"), it explicitly fails instead of falsely reporting that the system is alive (#67). Refactored Pushover event routes, cleaned up old watch logic (#68), restricted template checks to TTS, and added logic so monitoring alerts follow Shabbat rules (#75).
+
+**Struggles & Surprises**
+* *The self-deleting script anxiety:* Writing code that deletes servers (#73) is always stressful. One wrong environment variable or path resolution and you accidentally tear down production instead of the temporary test server. Double-checking those safety boundaries took a lot of mental energy.
+* *False sense of security in monitoring:* I had a realization around commit #67: sending an "alive" ping when the monitor couldn't actually inspect the target state was a dangerous flaw. Shifting the philosophy from "assume okay unless broken" to "fail if you can't see" was a big mindset fix.
+* *Temporal edge cases:* Implementing Shabbat rules (#75) inside automated cron/monitoring setups brings unique timing constraints. Ensuring alerts stay quiet during specific windows without missing legitimate failures right after was trickier than expected.
+
+**Personal Reflection**
+It feels great moving from "I hope this server doesn't crash" to actually automated disaster recovery. Everyone preaches DR, but few people actually test restoring from backups until it's too late. Building a pipeline that continuously backs up, restores, and destroys test environments gives me a level of confidence I didn't have before. I'm starting to appreciate infrastructure work as a core part of product quality, not just overhead.
+
+**What's next**
+Focusing back on core TTS audio pipeline improvements and cleaning up legacy notification code.

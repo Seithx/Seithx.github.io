@@ -1,0 +1,25 @@
+Raw dev notes -- Fixing Live Edge Cases, Watchdogs, and Forgotten Packaging
+
+**Background / Why this project exists:**
+I've been working on this browser automation API wrapper to turn flaky browser automation scripts into a stable, manageable backend service. The goal is to expose clean API endpoints for complex browser tasks so I don't have to keep re-implementing browser automation logic from scratch every time I build a new tool.
+
+**What got done in this batch:**
+*   **Session watchdog backoff (#57):** Added a 5-minute exponential backoff mechanism for the session watchdog when it detects another copy of the process already running. Stops instances from stepping on each other.
+*   **Live-environment fixes (#58):** Shipped a batch of fixes that only surfaced in live testing—built an SDK `kwargs` shim for backwards/forwards compatibility, made the Google login state properly reusable across sessions, and added much deeper error logging.
+*   **Packaging fixes (#60):** Discovered `usage_meter.py` and `notebook_urls.py` weren't being included in the code bundle distribution, so I updated the bundle manifest to explicitly include them.
+*   **Docs sync (#59):** Finally brought the documentation in line with the actual codebase. Updated docs to cover the usage meter, session watchdog behavior, keychain integration, and updated the default port references to 8001.
+
+**What was hard / frustrating:**
+*   **Watchdog race conditions:** Having multiple watchdog processes spin up and fight over the same session state was causing super strange behavior. Realizing I just needed a simple 5-minute backoff when a lock/copy was detected saved me from over-engineering a complex distributed locking system.
+*   **SDK kwarg shifts:** Live testing exposed that the underlying SDK was receiving unexpected arguments depending on the environment. Writing a generic `kwargs` shim felt a bit like a duct-tape fix, but it immediately stopped runtime crashes.
+*   **Packaging blind spots:** Classic "works on my machine" moment. Local tests passed because `usage_meter.py` and `notebook_urls.py` were right there in the working directory, but the actual deployed bundle was missing them entirely.
+*   **Documentation drift:** I had completely forgotten to document port 8001 and the keychain handling. Writing code is fun; remembering to update port numbers in markdown files after changing them three weeks ago is not.
+
+**Personal reflection:**
+*   This round of commits felt like a shift from "getting features to run" to "making the service actually resilient."
+*   I used to get annoyed by packaging bugs, but missing two crucial Python files in the code bundle was a good reality check on why explicit manifest files matter.
+*   Getting the Google login flow to be smoothly reusable without re-authenticating every time makes the whole wrapper feel way faster and less fragile.
+*   Felt good to finally sync the docs with the actual port (8001) and behavior—it's wild how fast docs become fiction if you don't update them alongside your PRs.
+
+**What's next:**
+Monitor the session watchdog in live environments for a few days to make sure the 5-minute backoff completely eliminates duplicate process clashes.

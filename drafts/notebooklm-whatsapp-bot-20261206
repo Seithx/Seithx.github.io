@@ -1,0 +1,23 @@
+Raw dev notes -- Ops Upgrades, Quiet Shabbat Alerts, and User-Friendly Errors
+
+**1. Background / Context**
+I’ve been building a WhatsApp bot that interfaces with NotebookLM so I can query my personal knowledge base and notebooks directly on my phone. It started as a weekend experiment to quickly pull info from my notes while on the move, but it's slowly turning into a tool I rely on every single day. Because I'm actually using it constantly, all the rough edges in infrastructure and UX are starting to show.
+
+**2. What was done in this sprint**
+- **Smarter length error handling**: When a generated reply exceeds the messaging limit, the bot doesn't just crash or give a generic error anymore. It now tells the user the current response length, the hard limit, and exactly how many characters need to be trimmed (#99).
+- **Scaled provider capacity**: Upgraded our messaging provider account to a PRO plan, bumping the monthly message cap from 2,000 to 100,000 messages (#101).
+- **Updated usage monitoring**: Rewrote the usage-checking script to track metrics against the new project and upgraded account tier (#103).
+- **Docs from code sync**: Brought documentation back to reality by documenting the actual setup—covering phone number migration, ngrok local dev, system heartbeat scripts, and usage metering (#102).
+- **Shabbat alert buffering**: Added logic to hold back high-priority Pushover system alerts over Shabbat (Friday evening through Saturday), releasing a single consolidated digest Saturday night at 21:00 (#104).
+- **System prompt drift TODO**: Added a tracker/TODO to implement an automated warning when bot answers depart from core system principles (#100).
+
+**3. What was hard or surprising**
+- Upgrading the messaging provider account felt like a quick button click, but it immediately broke my internal usage monitoring because the project ID changed under the hood. Classic case of forgetting that infra tweaks ripple into side-car monitoring tools.
+- Getting pinged by server heartbeats and error alerts during quiet hours/Shabbat was driving me nuts. Building the notification queue was a fun logic puzzle—it made me think about batching notifications by time windows rather than blindly firing webhooks immediately.
+- Realized how much hidden tribal knowledge was living in my head regarding local ngrok setups and number moves. Forcing myself to document the actual running code felt tedious, but it was long overdue.
+
+**4. Personal reflection**
+This week didn't have many flashy AI features, but it felt like a milestone in project maturity. Upgrading tiers, documenting local setups, and making error messages actionable for the user isn't sexy work, but it's what turns a hacky side project into a reliable service. I loved working on the Shabbat alert hold—it was a nice reminder that software should conform to human boundaries, not run roughshod over them. 
+
+**5. What's next**
+Build out the principle-drift detection system so I get warned when the bot's tone or logic starts straying from its guidelines.

@@ -1,0 +1,26 @@
+Raw dev notes -- Paranoia, Backups, and Automating My Own Recovery Kit
+
+**Background / Context**
+I’ve been building out a personal ops toolkit to handle machine provisioning, automated backups, and system monitoring. After reflecting on what would actually happen if my main workstation drive fried tomorrow, I realized my setup was way too fragile and manual. I wanted a bulletproof system with zero-data-loss encrypted cloud backups, automated health checks, and a reproducible path to rebuild my dev environment from scratch.
+
+**What got done this week**
+- Built a Shabbat mute helper for Healthchecks.io notifications and a clipboard helper for secure secret handling.
+- Added `recovery_secrets.py` to quickly push backup encryption passwords straight into my password manager.
+- Configured `rclone` with an encrypted configuration layer and a crypt remote targeting cloud storage.
+- Wrote `backup.py` to handle automated nightly and weekly encrypted backups of all my active project data.
+- Assembled a full PC rebuild kit: a bootstrap script, keychain restore routines, Task Scheduler XMLs, and a written disaster recovery guide.
+- Added a monthly restore drill script and a daily live-repo drift check to catch uncommitted or untracked state across local projects.
+- Fixed an edge-case bug in the restore drill where it choked by trying to verify files that hadn't finished uploading yet.
+- Cleaned up tech debt by dropping the legacy `gdrive_rpa` alias step from the bootstrap sequence.
+- Refactored backup logging to output one log per tier and throttled cloud uploads to be gentler on API limits.
+
+**What was hard or surprising**
+- Writing backup scripts is easy; writing *restore drills* is where the real complexity hides. I immediately ran into an edge case where my restore test failed because it tried pulling remote entries that were queued but hadn't actually completed uploading to the crypt remote yet.
+- API throttling hit harder than expected during full sync runs. I had to restructure the upload phase in `backup.py` to be much gentler and split logging out per tier just to debug where the pipeline was stalling.
+- Clipboard and secret handling across scripts took more iteration than planned. Pushing recovery passwords into the password manager without leaving temporary artifacts or shell history traces was tricky to get clean.
+
+**Personal reflection**
+I used to rely on memory and luck for machine setups, constantly telling myself "I'll remember how to configure this environment if something breaks." In reality, I definitely wouldn't. Forcing myself to write the bootstrap script and actually dry-run a full restore drill exposed how much invisible context lives in my head. It feels really good to move away from reactive firefighting and manual copy-pasting toward a self-verifying backup system that gives me actual peace of mind.
+
+**What's next**
+What's next: Wire the daily drift check results directly into my morning status notification script.

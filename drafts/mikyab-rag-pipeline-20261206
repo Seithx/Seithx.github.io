@@ -1,0 +1,26 @@
+Raw dev notes -- Plumbing, Alerts, and Ingestion Cleanup for the RAG Pipeline
+
+### What this project is & why it exists
+This project is an automated RAG knowledge base pipeline. It syncs developer discussions, Q&As, and posts from external feeds into structured data batches for downstream notebook generation and vector store embeddings. The goal is to keep our local AI retrieval system continuously updated with fresh troubleshooting content and forum solutions.
+
+### What got done this week
+- **Request Standardization**: Fixed a broken Q&A feed URL and ensured the site access key is attached to every outgoing HTTP request. Daily syncs immediately started picking up content reliably again (pulled in over 40 Q&A items on the first clean run).
+- **Monitoring & Alerts**: Integrated Pushover notification alerts to track resource health. Now I get a push notification whenever access hits a "LIMITED" quota state or recovers back to normal.
+- **Data Pipeline Fix**: Updated the notebook batch creation script to explicitly ingest files from `new_content/`. 
+- **Refactoring & Infra**:
+  - Retired an old, duplicate watcher task (consolidated the logic into `ChatWrapper` so we aren't running redundant background watchers).
+  - Added Google Drive remote backup configuration and updated `deploy.sh` so environment task defaults stay aligned.
+  - Wrote clear documentation covering access keys, sync checks, alerts, and step-by-step deploy instructions.
+
+### What was hard or surprising
+- **Silent pipeline gaps**: Tracking down why newly synced files weren't appearing in the generated notebooks was annoying. It turned out the sync script was downloading everything correctly, but the notebook batching script was completely oblivious to the `new_content/` directory. 
+- **Accidental technical debt**: Realizing we had two separate scripts watching the same feed for updates was a bit embarrassing. It was a leftover from a quick prototype phase that never got cleaned up. 
+- **Header inconsistency**: Having some network calls include the site key while others missed it caused weird, intermittent sync behavior that was tricky to trace back to simple missing headers.
+
+### Personal reflection
+- This week felt like a shift from "just make it work" to operational cleanup. Standardizing headers and building `deploy.sh` parity isn't glamorous work, but it stops the middle-of-the-night surprises.
+- Adding Pushover alerts gave me immediate peace of mind. Knowing my phone will ping me if rate limits hit means I don't have to manually check sync logs every couple of hours.
+- Cleaning up the duplicate watcher reminded me how easy it is for quick hacks to sit in production indefinitely if you don't intentionally revisit the code. 
+
+### What's next
+Next up: tweak the notebook batch chunking parameters and monitor embedding indexing speeds for the new content batch.
