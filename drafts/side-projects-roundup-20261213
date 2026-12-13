@@ -1,0 +1,17 @@
+Raw dev notes -- Taming the Noise: Hidden Windows and Quieter Push Alerts
+
+**Background / Context**
+I’ve been maintaining a couple of personal automation tools in my spare time—a browser automation API wrapper paired with a watchdog process, and a WhatsApp bot powered by NotebookLM. Both of these tools are supposed to operate seamlessly in the background so I can just use them when needed. However, lately they’ve felt less like helpful background utilities and more like needy pets constantly barking for attention on my desktop and phone.
+
+**What got done this week**
+*   **Browser Automation Wrapper**: Finally fixed the annoying desktop popups by configuring both the main wrapper process and its watchdog process to run quietly without spawning a visible console window.
+*   **WhatsApp Bot**: Overhauled the Pushover monitoring setup to drastically reduce notification noise. Set alerts to "down-only" (so no spam when things are recovering), added a 30-minute delay threshold before sending a push notification, and consolidated usage-limit alerts to a single page trigger so it stops pinging me repeatedly when hitting limits.
+
+**What was hard or frustrating**
+I severely underestimated my own alert fatigue. When I first built monitoring into the WhatsApp bot, I thought I wanted instant visibility into every transient issue or usage limit. In reality, getting a push notification every time a brief hiccup occurred just trained me to ignore my phone or feel constant low-level annoyance. On the automation side, suppressing console windows cleanly for both a script *and* its monitoring watchdog was surprisingly fiddly—getting window creation flags and process spawning right without breaking background execution always feels like a trial-and-error exercise.
+
+**Personal Reflection**
+This week was a good reminder that user experience applies to your own side projects, too. If your background scripts steal window focus or spam your phone with push alerts, you end up resenting the code you wrote. Adding that 30-minute buffer and silencing recovery messages gives minor issues time to self-heal without interrupting my day. Good software engineering isn't just about making things work; sometimes the most satisfying commits are the ones that make your tools shut up and get out of your way.
+
+**What's next**
+What's next: Let both services run quietly for a week to verify the watchdog handles silent failures cleanly in the background.

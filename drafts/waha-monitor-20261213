@@ -1,0 +1,18 @@
+Raw dev notes -- Fighting WSL Race Conditions and Taming Alert Fatigue
+
+**Background / What is this thing?**
+My Personal Information Hub is basically my self-hosted homelab stack where I run all my daily productivity services, RSS aggregators, and local dashboards. It’s meant to be my personal command center, but half the battle of running it is keeping the underlying infrastructure healthy without it becoming a full-time SRE job for a team of one.
+
+**What got done this week:**
+- *WSL Disk Compaction fix (#94)*: Updated the automated disk compaction script to actually wait until the WSL virtual machine has fully exited before attempting to compact the disk image (`.vhdx`). Added a retry/polling check instead of assuming `wsl --shutdown` means it's instantly safe to touch the disk.
+- *Watchdog Alert Tuning (#95)*: Silenced unnecessary noise in the infrastructure watchdog. Docker-down alerts now wait for a 10-minute continuous outage threshold before triggering a high-priority page. Also eliminated the "Docker recovered" resolved page entirely to cut down on notification spam.
+
+**What was hard / unexpected lessons:**
+- *WSL's asynchronous shutdown behavior*: I spent way too long confused about why disk compaction kept failing with file lock errors despite running `wsl --shutdown` right before it. Turns out WSL's CLI command returns almost instantly, but the background Hyper-V/VMP process takes several seconds to completely release file handles and close out. It was a classic race condition where I trusted the CLI's return code instead of checking actual system state.
+- *Alert fatigue is real, even on solo projects*: My watchdog was sending me panic pages during quick Docker daemon restarts or transient container reloads. I'd get a "DOCKER DOWN" notification, open my phone, and 10 seconds later get a "DOCKER RECOVERED" message. It was driving me crazy and making me desensitized to actual outages. Learning to suppress short-lived blips and dropping useless recovery pages was a huge quality-of-life win.
+
+**Personal reflection:**
+Felt a bit ridiculous spending my evening debugging WSL state machines and tweaking alert thresholds instead of building actual user-facing features for my hub. But honestly, it's good practice. If your own monitoring system annoys you, you end up muting it, which defeats the entire purpose. Reliability isn't just about high availability; it's also about not driving yourself insane with maintenance overhead. I need to remember that infrastructure hygiene is real work, even if there are no shiny UI updates to show for it.
+
+**What's next:**
+Look into setting up log rotation for the containers so disk usage doesn't trigger compaction loops as often.

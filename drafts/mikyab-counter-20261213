@@ -1,0 +1,20 @@
+Raw dev notes -- Using Git as a database is a terrible idea (and my commit log proves it)
+
+**Background:**
+I wanted a simple, zero-cost visitor counter for my personal projects without having to spin up a real database or pay for server hosting. The lazy idea was simple: build a tiny counter script that just updates a `count.json` file in the repository to keep track of total hits. It felt like a clever work-around to get free persistence without extra infrastructure.
+
+**What was done:**
+- Set up an automated script on Dec 13 to record hits and write the updated count directly to `count.json`.
+- Configured the workflow to automatically commit and push the updated `count.json` file whenever the count incremented.
+- Ran tests throughout the day to make sure the state was actually persisting correctly across requests.
+
+**What was hard / surprising:**
+- Opening my Git log after testing and seeing literally dozens of identical `update count.json` commits back-to-back made me cringe. My commit history is completely destroyed.
+- Git is fundamentally not built to be a high-frequency key-value store. Every single hit triggers a git commit and push cycle, which is painfully slow and totally unscalable.
+- I realized that if two hits come in anywhere near the same time, the whole thing will break with merge conflicts because Git expects human-driven version control, not rapid automated state writes.
+
+**Personal reflection:**
+I feel a bit silly looking at this log, but honestly, it’s a great reality check. It’s a classic developer trap: trying to avoid 10 minutes of proper database setup by building a "clever" hack that creates a much bigger mess. I thought I was saving effort by using Git for free storage, but cluttering my version history with machine-generated noise just to avoid setting up a proper datastore was a bad trade-off. It was a fun little experiment, but it reminded me that tool choice matters—Git is for code history, not runtime application state.
+
+**What's next:**
+Rip out the Git auto-commit logic and migrate the JSON counter to a free serverless KV store or Redis instance so my git log can finally be clean again.
