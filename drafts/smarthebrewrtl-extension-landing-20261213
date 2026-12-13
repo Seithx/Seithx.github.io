@@ -1,0 +1,23 @@
+Raw dev notes -- Boring but Necessary SEO Polish and Store Page Sync
+
+**Background:**
+This project is the dedicated landing page for my Hebrew RTL (right-to-left) text formatting Chrome extension. I built it so users have a clean, dedicated site to read about features, check the privacy policy, and find direct links to the Chrome Web Store rather than relying entirely on the store listing itself.
+
+**What got done over these commits:**
+- Synced the landing page copy and feature highlights with the latest v2.2.5 Chrome Web Store release so everything is consistent.
+- Added full Open Graph (OG) tags across the site so link previews look good when shared on social media or messaging apps.
+- Added a proper XML/HTML sitemap and cleanly integrated the privacy policy page.
+- Added store link tags / canonical tags to point correctly to the Web Store listing.
+- Cleaned up and updated the repository README file.
+
+**Struggles & Annoyances:**
+- Meta tags and SEO work always feel like a chore. Spending time tweaking `<meta property="og:image"...>` tags and waiting for social media card debuggers to clear their cache is super tedious.
+- Had to make follow-up commits ("#2" and "#3") because I kept noticing small typos and tag mismatches right after pushing. Classic case of rushing the PR before double-checking social card renders locally.
+- Keeping landing page copy in sync with store listings is deceptively easy to forget. When working on extension code, updating the companion marketing site feels like an afterthought, but it really shouldn't be.
+
+**Personal Reflection:**
+- Writing the core extension logic is fun; setting up sitemaps, privacy pages, and meta tags feels like developer "adulting." But honestly, for browser extensions, credibility is everything. If someone lands on a site with broken link previews or outdated version info, they won't install the extension. 
+- It felt a bit dry doing this admin-heavy work, but it forced me to think about the user journey outside of just the raw code. Treating the landing page as an actual part of the product lifecycle rather than a throwaway wrapper is a habit I'm trying to build.
+
+**What's next:**
+Check search console indexing and pivot back to feature development for the next extension update.

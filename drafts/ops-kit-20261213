@@ -1,0 +1,21 @@
+Raw dev notes -- Taming backup bottlenecks and debugging headless watchdogs
+
+**Background**
+This project is my personal operational toolkit—a collection of custom scripts and automation utilities I built to keep my home servers, backups, and personal infrastructure running smoothly. I started it because I wanted a lightweight, unified system to handle routine maintenance, health monitoring, and offsite backups without relying on heavy, bloated third-party platforms. It’s basically the glue holding my entire self-hosted setup together.
+
+**What got done this week**
+*   **Streamed archive for backup folders (#10):** Fixed a massive pain point in the backup pipeline. Folders filled with tons of tiny files were tanking disk I/O and taking forever to process. Updated the backup logic to pack those many-small-file directories into a single streamed archive on the fly.
+*   **Granular failure alerting (#11):** Reworked the operational failure handling so every single failure generates its own distinct page/notification via Healthchecks ("one page per failure"). No more silent failures hiding inside bundled alerts.
+*   **Headless watchdog task (#12):** Bootstrapped the watchdog task so it can run completely headlessly in the background without needing an active terminal.
+*   **Watchdog argument patch (#13):** Immediately had to push a fix because I botched the arguments passed to the headless watchdog task during bootstrap.
+
+**What was hard & surprising**
+*   *Small file I/O bottlenecks:* I knew processing thousands of small files was slow, but streaming them into a single archive on the fly without blowing out local disk space or memory was trickier than expected. Getting the piping right took a few tries.
+*   *The classic CLI argument trap:* The watchdog script worked perfectly when I ran it interactively in my shell. But the second it ran headlessly via the bootstrap runner, the CLI flags misbehaved. It’s always humbling when your background runner immediately dies on launch because you passed bad task arguments.
+*   *Alert design:* Moving to "one page per failure" made me realize how many edge-case errors I was previously grouping or ignoring. It’s definitely better for visibility, but now I have to make sure I don't give myself alert fatigue.
+
+**Personal reflection**
+This week was a pretty funny reminder that "unattended automation" is harder than it looks. It's super easy to write a script, test it manually, and declare victory. But making it run headlessly as a background watchdog humbled me real fast when it crashed on startup. Who watches the watchdog? Apparently my git log, 10 minutes later, capturing my silly argument fix. Still, fixing the small-file backup issue feels like a genuine win—backup times are way down, and the system is getting much closer to truly self-sustaining.
+
+**What's next**
+Tweak the watchdog's healthcheck thresholds so transient network blips don't trigger false-alarm pages.

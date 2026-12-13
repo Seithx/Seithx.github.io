@@ -1,0 +1,21 @@
+Raw dev notes -- Quiet Ingestion: Keeping the RAG Knowledge Base Fresh
+
+**Background:**
+I’ve been building an automated RAG (Retrieval-Augmented Generation) knowledge base pipeline designed to continuously feed external community content into a vector store. The goal is to keep my internal LLM assistants updated on domain-specific questions, answers, and posts without me having to manually export database dumps or manually re-embed context every week.
+
+**What was done this period (Dec 6 - Dec 13):**
+- Monitored and battle-tested the automated incremental sync pipeline over a week-long period.
+- Handled daily sync cycles pulling in small, real-time drips of new Q&A items (ranging from 0 to 8 Q&As per sync run) and the occasional long-form post (like the single post sync on Dec 11).
+- Tested multiple execution triggers per day on high-activity days (Dec 8, 10, and 11) to see how the system handles back-to-back updates.
+- Verified that incremental state tracking works properly—when there are 0 new posts or 0 new Q&As, the pipeline terminates cleanly without firing off unnecessary embedding model API calls.
+
+**What was hard or surprising:**
+- Low-yield sync handling: Designing the pipeline to handle empty or 1-item payloads without throwing soft warnings or acting weird required more defensive checks than I thought. Zero-data runs should be treated as a success state, not an edge case.
+- Trigger frequency vs. efficiency: Running syncs multiple times a day (like on Dec 8 and 10) was great for catching updates fast, but spinning up worker tasks for just 2 Q&As feels inefficient. Need to figure out the sweet spot between latency and batch size.
+- Content state tracking: Making sure the pipeline reliably tracks state so it never re-embeds identical content while still picking up newly updated answers on old Q&A threads.
+
+**Personal reflection:**
+This week felt pretty unglamorous on paper. There are no flashy user interfaces or breakthrough prompt engineering wins here—just git logs showing automated background jobs quietly pulling in 2 Q&As on a Tuesday and 8 on a Thursday. But honestly, it was deeply satisfying. In previous side projects, I’d build a cool RAG demo, but the knowledge base would be totally stale within a month because manual data maintenance is tedious. Getting comfortable with unsexy data plumbing and watching background jobs reliably run without babysitting feels like real growth. Production RAG isn't just about vector search; it's mostly about maintaining clean, continuous ETL pipelines.
+
+**What's next:**
+Tuning our chunking and re-embedding strategy for existing Q&A threads that receive late answers after initial ingestion.
