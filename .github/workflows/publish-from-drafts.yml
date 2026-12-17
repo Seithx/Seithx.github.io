@@ -2,8 +2,10 @@ name: Publish cleaned blog post from drafts (Gemini 3.5 Flash)
 
 on:
   schedule:
-    - cron: "0 6 * * 2,5"
-    - cron: "0 7 * * 2,5"
+    # GitHub often runs scheduled jobs many hours late, so check every 6 hours.
+    # The gate below publishes at most one post per Tue/Fri slot, and catches up
+    # on a missed slot when the run arrives late.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,17 +21,31 @@ jobs:
     outputs:
       proceed: ${{ steps.check.outputs.proceed }}
     steps:
-      - name: Check schedule window (DST-safe)
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: _posts
+
+      - name: Check publish slot (Tue/Fri, Israel time, catch-up safe)
         id: check
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then
             echo "proceed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          dow=$(env TZ=Asia/Jerusalem date +%u)
-          if [ "$dow" = "2" ] || [ "$dow" = "5" ]; then
+          # Most recent Tuesday or Friday (Israel time), today included.
+          slot=""
+          for i in 0 1 2 3 4 5 6; do
+            d=$(env TZ=Asia/Jerusalem date -d "-$i day" +%F)
+            dow=$(date -d "$d" +%u)
+            if [ "$dow" = "2" ] || [ "$dow" = "5" ]; then slot="$d"; break; fi
+          done
+          # Date of the newest published post (from its file name).
+          latest=$(ls _posts 2>/dev/null | sort | tail -n1 | cut -c1-10)
+          echo "slot=$slot latest_post=${latest:-none}"
+          if [ -z "$latest" ] || [[ "$latest" < "$slot" ]]; then
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           else
+            echo "already published for this slot"
             echo "proceed=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -106,7 +122,7 @@ jobs:
         run: |
           set -e
           [ -z "$GEMINI_API_KEY" ] && { echo "[ERROR] GEMINI_API_KEY (secret GOOGLE_API) is empty"; exit 1; }
-          today=$(date -u +"%Y-%m-%d")
+          today=$(env TZ=Asia/Jerusalem date +"%Y-%m-%d")  # same calendar as the gate
           tmp_out="$RUNNER_TEMP/out.json"
 
           jq -Rs . < "drafts/$DRAFT_FILE" > "$RUNNER_TEMP/draft.json"
