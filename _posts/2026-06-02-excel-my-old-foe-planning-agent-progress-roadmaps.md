@@ -13,6 +13,6 @@ The planner agent project is meant to help our planners make better and faster i
 *   There is a lot of planning domain to learn: "NDO enrichment", the details of "Hold/Release" decisions. Transcribing the manual flowcharts and confirming baselines was slow.
 *   I made a lot of roadmap versions (swimlane, sequential, Hebrew, English, with and without emojis) for different audiences. That took longer than I expected.
 
-I went through the requirements with the planners, the planners, and they helped a lot.
+I went through the requirements with the planners, and they helped a lot.
 
 Next: Time to start thinking about the next set of rules and expanding the agent's scope.
