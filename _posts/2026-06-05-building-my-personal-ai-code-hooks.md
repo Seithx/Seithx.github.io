@@ -6,13 +6,13 @@ source_draft: "drafts/claude-hooks"
 tags: [AI, developer tools, bash, claude, python, workflow, debugging, documentation]
 ---
 
-I've been using AI assistants a lot at work, and some patterns and scripts there are super useful. The idea behind `claude-hooks` is to pull those generic bits out and build a personal toolkit. I want AI directly in my dev workflow, making it easier to get quick answers, refactor suggestions, or understand complex code without leaving my terminal. It's about making my personal coding life smarter.
+I use AI assistants a lot at work and some of the patterns and scripts I built there are useful outside it. `claude-hooks` takes the generic parts out into a personal toolkit. I want AI inside my dev workflow, so I can get quick answers, refactor suggestions, or an explanation of complex code without leaving the terminal.
 
-*   **Porting the `rtk` hook:** First up was getting `rtk` and its helper `rtk_report.py` into the new setup. This hook is great for generating summaries based on code context, and I somehow missed it in the very first commit. Classic.
-*   **Fighting `grep` and `find` output:** The `rtk` hook had this annoying bug where it'd mess up output from `grep` or `find` commands. My workaround, `exclude_commands`, felt clunky but fixed it for now. Man, those little things really get you.
-*   **Installation quirks:** Getting `claude-hooks` set up was a bit of a minefield. I had to document a "read-once copy-not-junction" approach (don't symlink, just copy files) to avoid weird issues. Plus, `tiktoken` for API cost management needed a mention, and another general `rtk` gotcha.
-*   **`smart-ask-bash` integration:** Later, I pulled in `smart-ask-bash`. This one is fantastic for getting AI help directly in the bash shell, like "how do I do X with Y command?" It was mostly a copy-paste from a team config, but still needed some tweaking to make it truly generic.
+*   I ported `rtk` and its helper `rtk_report.py` into the new setup. The hook generates summaries based on code context. I left it out of the very first commit by mistake.
+*   The `rtk` hook messed up the output of `grep` or `find` commands. My workaround is `exclude_commands`. It's clunky but it fixes it for now. This bug took me a while to figure out.
+*   Installing `claude-hooks` had some traps. I documented a "read-once copy-not-junction" approach (don't symlink, just copy the files) to avoid weird issues. I also added a note on `tiktoken` for API cost management, and another general `rtk` gotcha.
+*   I added `smart-ask-bash`, which gives AI help right in the bash shell, for things like "how do I do X with Y command?" It was mostly a copy-paste from a team config, but it needed some changes to make it generic.
 
-Honestly, this whole process has been a mix of excitement and minor frustration. It's incredibly satisfying to build something for myself that I know will genuinely improve my workflow. But that `grep`/`find` bug in `rtk` was a head-scratcher for a bit, and the installation quirks made me realize how much friction there can be even in a simple setup. It really hammered home the importance of good, clear documentation, even if the user is just future me. Generalizing code from a specific context isn't always straightforward, you have to really think about dependencies and assumptions. Still, seeing these hooks come to life and knowing I'm building a powerful personal tool feels great.
+Making code from one specific context generic means going through every dependency and assumption it has. The install docs are mostly for future me.
 
 Next: Refine existing hooks and explore adding more AI-powered refactoring tools.

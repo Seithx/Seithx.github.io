@@ -6,22 +6,13 @@ source_draft: "drafts/weaverai_agents_mcp"
 tags: [agents, AI, n8n, Flowise, DOCX, anonymization, vector database, debugging]
 ---
 
-This week was all about pushing Weaverai_Agents_MCP, my AI agent system, further. The goal is to build agents that can handle complex, multi-step tasks by orchestrating Flowise with n8n for workflow automation. It's about making these agents smarter, capable of interacting with real-world data and processes.
+Weaverai_Agents_MCP is my AI agent system. The agents should handle multi-step tasks on real data, with Flowise orchestrated together with n8n for workflow automation. This week I worked on the n8n skill library, the anonymizer, and DOCX translation.
 
-Here's what went down:
+*   Got the basic Flowise and n8n structure running, then built the n8n workflow vector database, which is the agent's "skill library." I ingested 6902 workflows. There was a small Windows encoding problem early on. I integrated Voyage's rerank-2.5-lite, which improved search relevance, and built a "workflow build loop" that constructs n8n workflows on the fly.
+*   Most of the effort went into the WAIP (Weaverai Anonymizer Pipeline): a full anonymization service with n8n helpers and a LiteLLM skill. The main goal was getting DOCX translation to work together with the anonymizer.
+*   For DOCX translation I had to go into the document's XML to handle RTL/LTR bidirectional text, stripping it from styles, section properties, and even table visual properties. I hadn't touched these XML and document standards in ages. Debugging the prompts for `supergemma` and the `translate-docx` workflow was tricky too. The model had to reason properly without overthinking every request.
+*   Added a `/deploy` endpoint for remote updates, for continuous integration. Raised the Code node deadline to 290s because of task runner timeouts.
 
-*   **Building the n8n workflow skill library**
-    I got the basic Flowise and n8n structure running, then focused on the n8n workflow vector database. Ingested 6902 workflows, which was a grind, but essential for the agent's "skill library." Had a minor Windows encoding hiccup early on, which is always fun. Integrated Voyage's rerank-2.5-lite, which really helped search relevance, and built out a "workflow build loop" for dynamic n8n workflow construction.
-
-*   **The WAIP (Weaverai Anonymizer Pipeline) beast**
-    This was a huge push, building a full anonymization service with n8n helpers and a LiteLLM skill. The big one was getting DOCX translation to work with the anonymizer.
-
-*   **Fighting the DOCX structure**
-    That DOCX translation was a rabbit hole. I had to dive deep into the document's XML to handle RTL/LTR bidirectional text, stripping it from styles, section properties, and even table visual properties. Debugging the AI prompts for `supergemma` and the `translate-docx` workflow was also tricky, getting the AI to "think" correctly without overthinking every request.
-
-*   **Operational tweaks**
-    Added a `/deploy` endpoint for remote updates, super handy for continuous integration. Also had to bump the Code node deadline to 290s to deal with task runner timeouts.
-
-Honestly, this week felt like drinking from a firehose. The sheer volume of features and integrations was intense. The biggest struggle was definitely the DOCX manipulation and getting the anonymizer to be robust across different document structures and languages. The bidi text issue was a real head-scratcher, requiring a deep dive into XML and document standards I hadn't touched in ages. It felt like I was constantly context-switching between vector databases, AI prompts, n8n workflows, and low-level document parsing. But man, it's also incredibly satisfying to see it all come together. Building a system that can dynamically find, build, and execute complex workflows, and then handle something as complex as document anonymization and translation, feels like a huge leap. It shows what's possible when you just keep pushing through problems, one commit at a time.
+I kept switching between vector databases, prompts, n8n workflows and low-level document parsing. The hardest part was the DOCX handling and making the anonymizer work across different document structures and languages. The system can now find, build and run workflows and anonymize and translate documents.
 
 Next: Refine the anonymizer's accuracy and expand its capabilities to more document types.

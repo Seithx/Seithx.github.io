@@ -6,13 +6,13 @@ source_draft: "drafts/rabbai_oury_cherki_rag"
 tags: [rag, colab, environment, python, debugging, data pipeline]
 ---
 
-My "Rav Oury Cherki RAG pipeline" project is all about making his teachings accessible. This past week, I spent most of my time wrestling with environments and getting the data ingestion solid. The initial RAG idea was easy, but then the real work began: making it runnable in Google Colab.
+My "Rav Oury Cherki RAG pipeline" project is about making his teachings accessible. The basic RAG idea was easy. This past week went into making it run in Google Colab and getting the data ingestion solid.
 
-*   **Colab environment was a nightmare.** I had to pin `lightning-fabric` to a specific version, deal with some weird `partial-numpy` swaps after an install cascade, and switch to `%pip` magic because regular `pip` was causing issues. Then came the "runtime shims" for things like `torchaudio.info` and `numpy.NAN`. It felt like I was constantly patching holes in a leaky boat.
-*   **Dependency hell and `pyannote`:** The `numpy` issues were particularly frustrating. Getting `pyannote` (for diarization) to work consistently across different Colab runtimes and local `venv` setups was a nightmare. I spent a lot of time exploring `venv` theory just to understand why things were breaking.
-*   **Data ingestion wins:** Despite the environment fight, I built `playlist recovery` to grab content, a `WhatsApp chat parser` (which was surprisingly tricky), and `name-variation search`. A `batch diarize notebook` is now working, and getting a `GDrive downloader` working was a big win for source material. I also added `candidate review tools` and fixed `needs_transcription` regeneration.
-*   **Hacky solutions:** I even had to bypass SSL certificate verification for some URL shorteners just to follow redirects. Not ideal, but necessary to get the data.
+*   I had to pin `lightning-fabric` to a specific version, deal with some weird `partial-numpy` swaps after an install cascade, and switch to `%pip` magic because regular `pip` was causing issues. Then I needed "runtime shims" for things like `torchaudio.info` and `numpy.NAN`. Every fix seemed to open a new problem.
+*   Getting `pyannote` (for diarization) to work consistently across different Colab runtimes and local `venv` setups was the worst of it, mostly because of `numpy`. I read up on how `venv` works just to understand why things were breaking.
+*   On the ingestion side I built `playlist recovery` to grab content, a `WhatsApp chat parser` (trickier than I expected), and `name-variation search`. A `batch diarize notebook` is working, and the `GDrive downloader` finally works, which I need for source material. I also added `candidate review tools` and fixed `needs_transcription` regeneration.
+*   I had to bypass SSL certificate verification for some URL shorteners just to follow redirects. Not ideal, but it was the only way to get the data.
 
-When I finally got a "successful E2E run," it was a huge relief. All those little fixes, the constant debugging, the moments of wanting to throw my laptop across the room... it paid off. It really hammered home how much time environment setup can suck up, even on seemingly simple projects. The "glamorous" AI stuff often sits on a foundation of gritty, low-level engineering. I learned a ton about dependency management and the quirks of cloud notebooks.
+I finally got a "successful E2E run." Environment setup took most of the time on a project that looked simple.
 
 Next: Focus on improving RAG retrieval quality and expanding data sources.

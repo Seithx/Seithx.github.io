@@ -6,23 +6,29 @@ source_draft: "drafts/browser-automation-journey"
 tags: [Playwright, FastAPI, headless browser, authentication, API wrapper, debugging]
 ---
 
-I just wrapped up the most frustrating, then most satisfying, engineering sprint in months. My goal was to build a REST API wrapper around a web application that has no public API. I wanted clean endpoints to integrate it with my other tools and build a custom chat interface.
+I built a REST API wrapper around a web application that has no public API. I wanted clean endpoints so I could hook it into my other tools and build a custom chat interface on top. It took weeks and auth was the problem the whole time.
 
-Auth was the immediate nightmare. This app has aggressive session management and its login flow changes constantly. My first attempt, the textbook solution of extracting and replaying auth tokens, worked for about two hours before everything broke. Automated refresh (v2) was better, but token lifetimes were unpredictable. I was constantly firefighting.
+The app has aggressive session management and the login flow keeps changing. My first try was to extract the auth tokens and replay them. That worked for about two hours, then everything broke. Version 2 refreshed the tokens automatically. Better, but the token lifetimes were unpredictable and I kept fixing things that broke.
 
-Then it hit me: what if the browser *is* the backend? Instead of trying to reverse-engineer tokens, I could keep a persistent headless Playwright browser running and execute all API calls inside its JavaScript context. The browser handles cookies, CSRF, session refresh, everything. I just call `page.evaluate(fetch)` and the request goes out with full session context.
+So I stopped working on the tokens and made the browser the backend. A persistent headless Playwright browser stays running and every API call runs inside its JavaScript context. The browser deals with cookies, CSRF and session refresh. I call `page.evaluate(fetch)` and the request goes out with the full session context.
 
-It sounds almost too simple, but getting here took weeks of iteration:
+What it took:
 
-*   I replaced my custom HTTP client with a community SDK for encoding and decoding.
-*   Built persistent browser profiles so the browser remembers its login across restarts.
-*   Wrote a 16-endpoint smoke test to validate every API route.
-*   A 24-hour endurance test simulates real user behavior across multiple sessions.
-*   Added heartbeat monitoring with structured JSONL logging.
-*   Built a keep-alive supervisor as a safety net.
+*   Replaced my custom HTTP client with a community SDK for encoding and decoding.
+*   Persistent browser profiles, so the browser keeps its login across restarts.
+*   A 16-endpoint smoke test that checks every API route.
+*   A 24-hour endurance test that simulates real user behavior across multiple sessions.
+*   Heartbeat monitoring with structured JSONL logging.
+*   A keep-alive supervisor as a safety net.
 
-The struggles were real. Periodically refreshing the page, counterintuitively, *killed* the session instead of keeping it alive. That one cost me hours of debugging. I also had to distinguish auth failures from transient network errors, which needed different retry strategies. Login UI selectors changed across app updates, breaking automation silently. Windows had encoding quirks that made logging output garbled, and the browser's cache got corrupted once, requiring a detection and cleanup mechanism.
+What went wrong:
 
-The whole thing now runs as a FastAPI server backed by a headless Chromium instance. It's been stable for days. The architecture feels elegant in its simplicity: the browser does what browsers do best, and I just provide the REST interface on top. This project taught me that sometimes fighting a system's auth model is the wrong approach entirely. Instead of reverse-engineering the lock, just use the door. It connects back to something I keep learning: the best engineering solutions often feel obvious in hindsight.
+*   Refreshing the page periodically was supposed to keep the session alive. It killed it. That cost me hours.
+*   Auth failures and transient network errors need different retry strategies, so I had to tell them apart.
+*   The login UI selectors changed between app updates and broke the automation without any error.
+*   On Windows, encoding problems garbled the logging output.
+*   The browser's cache got corrupted once, so I added a check that detects it and cleans it up.
+
+It now runs as a FastAPI server backed by a headless Chromium instance and has been stable for days.
 
 Next: concurrent user support and a proper error recovery pipeline.

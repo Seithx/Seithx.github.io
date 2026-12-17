@@ -6,20 +6,20 @@ source_draft: "drafts/invoice-processing"
 tags: [google-apps-script, gemini-ai, automation, pdf-extraction, accounting, rtl-support]
 ---
 
-Just shipped something I'm genuinely proud of. A client's accounting team was buried under manual data entry, opening dozens of supplier invoice PDFs each week, reading details, and typing everything into their ERP. It took 15-30 minutes per invoice, mind-numbingly tedious work.
+A client's accounting team was entering supplier invoices by hand. Every week they opened dozens of PDFs, read the details and typed them into their ERP, 15-30 minutes per invoice. I built a system that automates this, and it runs entirely on Google Apps Script.
 
-I built a system to automate this with AI, running entirely on Google Apps Script. No servers, no deployment pipeline, no infrastructure to maintain. The team already lives in Google Sheets, so the whole thing sits right inside their existing workflow. A file watcher monitors their inbox, Gemini AI extracts structured data, and if the fast model isn't confident, it upgrades to a larger one. Results land in a spreadsheet, and the system generates ERP export files. I even built a Hebrew web dashboard for review.
+There are no servers, no deployment pipeline and nothing to maintain, and the team already works in Google Sheets all day. A file watcher monitors their inbox and Gemini AI pulls out structured data. If the fast model isn't confident, it moves up to a larger one. Results go into a spreadsheet and the system generates ERP export files. There's also a Hebrew web dashboard for review.
 
-The challenges were not what I expected:
+What took the most work:
 
-*   **Multi-invoice PDFs:** Some suppliers bundle five or more invoices into one file. I had to detect these, split them, extract unique invoice numbers, and then merge rows for the same invoice if they spanned pages. That was a fun puzzle.
-*   **AI hallucinated dates:** Gemini just made up dates sometimes. Completely fabricated. I had to add validation ranges and trigger re-extraction with the stronger model when dates looked suspicious. Trust, but verify, right?
-*   **Hebrew RTL rendering:** The web dashboard, built for review, was a headache with right-to-left text layout. Mixing Hebrew with numbers and English text broke in surprising ways. Fighting the OS on that one.
-*   **Apps Script 6-minute timeout:** Processing dozens of invoices meant hitting Apps Script's execution limit. I had to build a checkpoint and resume system so processing could continue across multiple runs.
-*   **Strict ERP import format:** The client's ERP expected an extremely specific format: specific tab delimiters, DD/MM/YY dates, exact column positions. One wrong character and the import would fail silently. Debugging those was a joy.
+*   Multi-invoice PDFs. Some suppliers put five or more invoices in one file. I had to detect these, split them, pull out the unique invoice numbers, and merge rows for an invoice that runs across pages.
+*   Gemini sometimes made up dates. I added validation ranges, and a date that looks suspicious gets re-extracted with the stronger model.
+*   Hebrew RTL in the review dashboard. Hebrew mixed with numbers and English text broke in ways I didn't expect, and it took a while to sort out.
+*   The Apps Script 6-minute timeout. With dozens of invoices I hit the execution limit, so I built a checkpoint and resume system that continues processing across multiple runs.
+*   The ERP import format: specific tab delimiters, DD/MM/YY dates, exact column positions. One wrong character and the import fails silently, which makes it slow to debug.
 
-I'm especially proud of the model fallback logic. Flash handles about 85% of invoices correctly. The ones it struggles with (bad handwriting, unusual layouts) automatically escalate. I save both model responses for comparison, which helps me improve prompts over time.
+Flash gets about 85% of invoices right. The ones it struggles with (bad handwriting, unusual layouts) go to the bigger model automatically. I save both model responses so I can compare them and improve the prompts over time.
 
-What started as "just parse some PDFs" turned into full accounts payable automation. The client went from 30 minutes per batch to a 5-minute review workflow. Classic scope creep, but the result genuinely saves them hours every week. It reminds me that AI doesn't need to be a fancy chatbot to be valuable. Sometimes the biggest impact is just removing tedious manual work from someone's day. The accounting team doesn't care about the AI, they care that they don't have to squint at PDFs anymore.
+It started as "just parse some PDFs" and ended up as full accounts payable automation. The client went from 30 minutes per batch to a 5-minute review.
 
 Next: Refine prompt engineering for edge cases.

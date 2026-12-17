@@ -6,13 +6,13 @@ source_draft: "drafts/bidi-doc-rag-pipeline"
 tags: [RAG, pipeline, debugging, segfaults, document processing, data quality]
 ---
 
-This week, I dove into building my "bidi-doc-rag-pipeline" (yeah, a mouthful). It's all about making sense of complex, cross-referenced documentation, like manuals or technical specs, where context isn't linear. The goal is accurate answers from dense, messy documents.
+I started building my "bidi-doc-rag-pipeline". It's for complex, cross-referenced documentation like manuals or technical specs, where the context isn't linear. The goal is accurate answers out of dense, messy documents.
 
-*   **Core architecture and ingestion:** I set up the initial repo and started on the "corpus expansion pipeline." This finds and incorporates more related content, growing our knowledge base. Crucially, I also began implementing the "cross-reference graph." This maps how sections and documents link, vital for the "bidirectional" aspect. Without it, RAG just pulls isolated chunks.
-*   **Hardening extraction (and segfaults):** Oh boy. My initial methods fell apart with gnarlier inputs. The biggest headache was "segfault protection." I was getting hard crashes, probably from underlying C/C++ libraries hitting bad memory or malformed data. Debugging segfaults is never fun, like finding a needle in a burning haystack. It took a lot of defensive programming, trying different parsing strategies, and adding robust error handling. Felt like I was constantly patching holes in a leaky boat.
-*   **Auto quality check:** I realized I couldn't just trust the output. So, I added an auto quality check. This uses heuristics and checks to ensure extracted text isn't garbled, missing huge chunks, or just plain nonsense. It's a sanity check to avoid feeding garbage to the RAG system.
-*   **Smarter heading detection:** For structured documents, knowing what's a main heading, a subheading, or just body text is vital for providing good context. The extractor was a bit dumb about this initially, but now it's much smarter, which should significantly improve retrieval quality.
+*   I set up the repo and started the "corpus expansion pipeline," which finds related content and pulls it in to grow the knowledge base. I also started the "cross-reference graph." It maps how sections and documents link to each other, which the "bidirectional" part depends on. Without it, RAG just pulls isolated chunks.
+*   My first extraction methods fell apart on the messier inputs. The worst was "segfault protection." I was getting hard crashes, probably from underlying C/C++ libraries hitting bad memory or malformed data. I spent a long time on why it was crashing. The fix was defensive programming, different parsing strategies, and more error handling. Fixing one crash usually showed me the next one.
+*   I couldn't trust the output, so I added an auto quality check. It uses heuristics to make sure the extracted text isn't garbled, missing big chunks, or nonsense, so garbage doesn't go into the RAG system.
+*   For structured documents you need to know what's a main heading, what's a subheading and what's body text, or the context is bad. The extractor was bad at this at first. Now it's much better, which should help retrieval quality.
 
-This week was a rollercoaster. Pure frustration with those segfaults, I felt like I was banging my head against the wall trying to figure out why things were crashing. But then, tracking a tricky bug or seeing the auto quality check correctly flag a bad extraction felt great. It's a good reminder that robust systems need safeguards for when things go wrong. Defensive programming and understanding external library limits are key. Data quality is paramount, too: garbage in, garbage out.
+The quality check already flags bad extractions correctly.
 
 Next: Integrating refined extraction with the cross-reference graph for initial RAG queries.

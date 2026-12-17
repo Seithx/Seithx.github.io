@@ -6,16 +6,14 @@ source_draft: "drafts/rationalbelief-rag-pipeline"
 tags: [RAG, GitHub Actions, automation, CI/CD, Python, knowledge base]
 ---
 
-My RAG Knowledge Base Pipeline project is basically my attempt to build a smart, queryable brain for a specific domain. It pulls info, processes it, and lets me ask questions. The goal is to keep this "brain" fresh without me babysitting it.
+My RAG Knowledge Base Pipeline project is a queryable "brain" for a specific domain. It pulls in information, processes it, and lets me ask questions. I want it to stay up to date without me running it by hand. This past week I worked on the automation for that.
 
-This past week was all about making that automation a reality.
+*   The daily content sync now runs fully automated with GitHub Actions on a schedule. I don't start scripts by hand anymore.
+*   Hooked up email notifications. They started out bare. Now they show direct URLs to new content, who commented, and which "mega-files" (my term for aggregated content) were affected.
+*   My `sync_new_content.py` script would write an output file, and in the next GitHub Actions step it was gone. I had to explicitly "dual-write" to a `sync_output/` directory that's configured to persist. Works on my machine, not in CI.
+*   Line endings came up again. A `.gitattributes` addition and a normalization commit fixed it.
+*   A small refactor lined up the sync output layout with an internal pattern.
 
-*   **Daily sync automation:** Getting the daily content sync fully automated with GitHub Actions was a huge win. No more manually kicking off scripts, it just runs on a schedule now. Big relief.
-*   **Email notifications:** I also hooked up email notifications. They started barebones, but now they're actually useful, showing direct URLs to new content, who commented, and which "mega-files" (my term for aggregated content) were affected.
-*   **GitHub Actions persistence was a head-scratcher.** My `sync_new_content.py` script would generate an output file, then it'd vanish in the next step. Turns out, I needed to explicitly "dual-write" to a `sync_output/` directory configured to persist. Classic "works on my machine" vs. CI.
-*   The eternal battle with line endings popped up. A quick `.gitattributes` addition and a normalization commit fixed it, but man, that's always a minor annoyance.
-*   A small refactor to align the sync output layout with an internal pattern just makes things cleaner and more consistent.
-
-Honestly, getting this daily sync fully automated feels like a weight off my shoulders. It's a "set it and forget it" feature that makes the project feel more mature. I learned a lot about GitHub Actions quirks, especially how state and files are handled between steps. CI/CD isn't just for tests, it's a powerful orchestration tool. Seeing those daily emails, knowing the system updates itself without me, is super satisfying. It's a small step, but it feels like a big leap in making this project self-sustaining and reducing my cognitive load.
+I learned how GitHub Actions passes state and files between steps, and that CI/CD can run whole processes, not only tests. The system now updates itself every day and emails me.
 
 Next: I want to explore more sophisticated content change detection.
