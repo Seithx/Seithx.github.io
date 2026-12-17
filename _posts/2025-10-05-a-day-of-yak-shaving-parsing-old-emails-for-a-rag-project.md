@@ -4,18 +4,16 @@ title: "A Day of Yak Shaving: Parsing Old Emails for a RAG Project"
 date: 2025-10-05
 ---
 
-I started today with a clear goal: build a proof-of-concept for a RAG project using my old email archives. The idea was to show how I could query years of messages to find achievements, key discussions, and answers to tough questions. Naturally, the universe had other plans, and I spent most of my day wrestling with the data itself instead of building the cool stuff.
+The plan today was a proof-of-concept for a RAG project on my old email archives: query years of messages and pull out achievements, important discussions and answers to hard questions. I didn't get to it. Most of the day went into getting the data out.
 
-It was a classic case of diving into a rabbit hole.
+*   My email archives are big `.PST` and `.OST` files, so first I had to figure out how to parse them at all. I moved them to a separate drive so they wouldn't slow down my main machine.
+*   Extracting the data needed the Python library `pypff`, and that needed a Linux environment. My WSL installation broke right then, so I reinstalled it. The libraries for these email files are old and badly documented. It took a lot of back-and-forth with ChatGPT and Claude to get something working.
+*   My `.ost` file is corrupted. One attempt to process it ended in a Blue Screen of Death. I switched to the smaller `.pst` file and I'm running `scanpst.exe` on it now. That file has my most important archives, so I hope the repair works.
+*   Separately, I tested my RTL Chrome extension some more. It applies right-to-left styling in Claude now. There are still some copy-paste edge cases. I added more symbols for it to handle but haven't tested those changes properly yet.
 
-*   **The `.PST` & `.OST` Problem:** My email archives are in massive `.pst` and `.ost` files. To even begin, I had to figure out how to parse them. I moved them to a separate drive to avoid bogging down my main machine.
-*   **Library & Environment Hell:** Extracting the data required a specific Python library, `pypff`, which in turn needed a Linux environment. Of course, my WSL installation decided to break right at that moment, forcing me to reinstall it completely. These libraries for parsing email files aren't exactly modern or well-documented, so it took a lot of back-and-forth with ChatGPT and Claude to find a working solution.
-*   Just when I thought I was getting somewhere, I discovered my `.ost` file was corrupted. An attempt to process it even led to a Blue Screen of Death. I’ve now switched focus to the smaller `.pst` file and am running `scanpst.exe` on it, hoping to repair it. That file holds my most important archives, so fingers crossed.
-*   On a different note, I did some more tests on my RTL Chrome extension. It’s successfully applying right-to-left styling in Claude, which is great. However, I still need to fix some copy-paste edge cases. I added more symbols for it to handle, but I haven't had a chance to fully test the changes yet.
+Nothing went into the actual RAG logic today, only setup and debugging. The repair is still running on the archive file.
 
-This was one of those days where all the energy went into setup and debugging instead of the core logic. It’s frustrating, but a necessary part of the process. At least I have a repair process running on the archive file, so I’m ending the day with a glimmer of hope for usable data.
-
-**Next:** Hopefully, finish the data extraction and actually start building the RAG POC.
+Next: Hopefully, finish the data extraction and actually start building the RAG POC.
 
 ---
 *Tags: RAG, Data Processing, Python, WSL, PST Files, Chrome Extension*

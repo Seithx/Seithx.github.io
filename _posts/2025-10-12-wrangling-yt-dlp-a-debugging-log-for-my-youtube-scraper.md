@@ -4,17 +4,17 @@ title: "Wrangling yt-dlp: A Debugging Log for My YouTube Scraper"
 date: 2025-10-12
 ---
 
-I wanted to build a simple automation to pull video metadata from YouTube, specifically for a Hebrew kids' channel and some general searches. I figured a little `yt-dlp`, Bash, and Python would do the trick. Of course, what seemed like a quick project turned into a multi-hour debugging session. It wasn't a top priority, but I definitely sank some time into wrestling with it.
+I wanted a small automation to pull video metadata from YouTube, mainly for a Hebrew kids' channel and some general searches, using `yt-dlp`, Bash and Python. It wasn't a priority, but it took hours of debugging.
 
-*   **The environment fought back:** Scripting on Windows with Git Bash is its own adventure. I immediately hit a wall with missing commands like `sudo`, `wget`, and `stdbuf`. The biggest headache was getting `jq` to work; I had to create a custom Bash wrapper just to call the `.exe` file correctly from my scripts.
-*   My script would often run and then just... stop. No errors, no progress. The two culprits were I/O buffering and huge channel playlists. The fix was a combination of setting `PYTHONUNBUFFERED=1` and adding the `--lazy-playlist` flag to `yt-dlp` so it would stream the video metadata instead of loading it all into memory.
-*   **Classic Bash gotchas:** I spent way too long on a silent failure caused by `set -e` combined with a tiny syntax error. Another classic was a typo: `$-flat-playlist` instead of `$COOKIES --flat-playlist`. The shell interpreted `$-` as a special variable, and everything broke. Using `bash -x` to trace execution was the only way I found these.
-*   Chaining commands is powerful but fragile. At one point, my Python script was consuming the standard input meant for `yt-dlp`, leading to a cascade of "Broken pipe" errors. The solution was to pass data as arguments (`python -c '...' "$VAR"`) instead of relying on a pipe.
-*   **Filtering with Unicode:** My searches for Hebrew kids' content were pulling in all sorts of irrelevant videos. The most effective fix was a simple Python function to check if the title or uploader name contained any characters in the Hebrew Unicode range (`\u0590`–`\u05FF`). It worked beautifully.
+*   I'm scripting on Windows with Git Bash. Commands like `sudo`, `wget` and `stdbuf` were missing. For `jq` I had to write a custom Bash wrapper just to call the `.exe` file from my scripts.
+*   The script would often run and then stop, with no errors and no progress. There were two causes: I/O buffering and huge channel playlists. The fix was setting `PYTHONUNBUFFERED=1` and adding the `--lazy-playlist` flag to `yt-dlp`, so it streams the video metadata instead of loading everything into memory.
+*   I lost a lot of time on a silent failure caused by `set -e` together with a tiny syntax error. Another one was a typo: `$-flat-playlist` instead of `$COOKIES --flat-playlist`. The shell read `$-` as a special variable. I only found these by tracing with `bash -x`.
+*   At one point my Python script was reading the standard input meant for `yt-dlp`, and I got a string of "Broken pipe" errors. I changed it to pass the data as arguments (`python -c '...' "$VAR"`) instead of through a pipe.
+*   My searches for Hebrew kids' content brought in lots of irrelevant videos. A small Python function that checks whether the title or uploader name has any characters in the Hebrew Unicode range (`\u0590` to `\u05FF`) fixed that.
 
-This was a classic case of a simple idea getting tangled in the weeds of execution. The whole process was a strong reminder that in shell scripting, you have to understand exactly how data is flowing between each command. Breaking the pipeline down and testing each piece interactively was the only way I made it through. But hey, now it works reliably.
+I got it working by splitting the pipeline into pieces and testing each one by hand. It runs reliably now.
 
-**Next:** Now that the data extraction is solid, I might try using an LLM to review the video metadata for content suitability.
+Next: Now that the data extraction is solid, I might try using an LLM to review the video metadata for content suitability.
 
 ---
 *Tags: bash, python, yt-dlp, data-engineering, cli, debugging*
