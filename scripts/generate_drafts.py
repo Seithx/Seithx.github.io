@@ -1,6 +1,8 @@
 """Fetch recent commits from all repos, group by theme, generate blog drafts via Gemini."""
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -23,8 +25,6 @@ SKIP_REPOS = {
     "ojt-presentation-icons",
     "termux-android-media-tools",
     "dev-environment-bootstrap",
-    "private-repo-2",
-    "private-repo-1",
 }
 
 # Sensitive repos: strip specifics, keep generic
@@ -33,8 +33,6 @@ SENSITIVE_REPOS = {
     "waha-monitor": "a messaging monitor with AI-powered daily digests",
     "ExtractorArticlesFromIsraeliNewsSites": "a Hebrew news article extraction service",
     "Invoice-System": "an AI-powered invoice processing system for ERP integration",
-    "private-repo-2": None,  # skip entirely
-    "private-repo-1": None,  # skip
 }
 
 # Map repo names to friendlier public descriptions
@@ -49,14 +47,55 @@ REPO_DESCRIPTIONS = {
     "mikyab-rag-pipeline": "RAG Knowledge Base Pipeline",
     "rationalbelief-rag-pipeline": "RAG Knowledge Base Pipeline",
     "recorder-cli": "Google Recorder CLI",
-    "private-repo-4": "Video Compressor (Electron)",
-    "private-repo-5": "Audio Converter (Electron)",
     "Relixor": "Relixor Mobile Browser",
-    "private-repo-3": "Scan Converter",
     "ups-tracking-dashboard": "Shipping Tracking Dashboard",
     "MONDAY-API-DASHBOARD": "Monday.com Dashboard",
     "PromptEvolutionist": "Prompt Evolution Tool",
 }
+
+
+# Private repos and terms are listed by hash, so their names stay out of
+# this public file. _h() is a short SHA-256 of the lowercased name.
+def _h(s):
+    return hashlib.sha256(s.strip().lower().encode()).hexdigest()[:16]
+
+
+HIDDEN_SKIP = {"94d214509b69ffa5", "3de46c1dd2c284ca"}
+HIDDEN_DESCRIPTIONS = {
+    "91dcfa8c929a6536": "Video Compressor (Electron)",
+    "97a250ea18f0e589": "Audio Converter (Electron)",
+    "3636b1fc2631a67c": "Scan Converter",
+}
+HIDDEN_TERMS = {"cc2cac078f3cfade", "02e7ab49083c12a3"}
+
+
+def _skip_repo(name):
+    return name in SKIP_REPOS or _h(name) in HIDDEN_SKIP
+
+
+def _describe(name):
+    return REPO_DESCRIPTIONS.get(name) or HIDDEN_DESCRIPTIONS.get(_h(name), name)
+
+
+def _known_repo(name):
+    return name in REPO_DESCRIPTIONS or _h(name) in HIDDEN_DESCRIPTIONS
+
+
+def _strip_hidden_terms(msg):
+    """Replace hidden terms (single words or two-word phrases) with ***."""
+    tokens = list(re.finditer(r"[A-Za-z]+", msg))
+    spans = []
+    for i, m in enumerate(tokens):
+        if _h(m.group()) in HIDDEN_TERMS:
+            spans.append((m.start(), m.end()))
+        if i + 1 < len(tokens):
+            n = tokens[i + 1]
+            if msg[m.end():n.start()] in (" ", "-"):
+                if _h(m.group() + " " + n.group()) in HIDDEN_TERMS:
+                    spans.append((m.start(), n.end()))
+    for start, end in sorted(spans, reverse=True):
+        msg = msg[:start] + "***" + msg[end:]
+    return msg
 
 
 def gh_api(endpoint):
@@ -192,6 +231,8 @@ def fetch_commits_all_branches(repo_name, since_iso):
 
 def sanitize_commits(repo_name, commits):
     """Remove sensitive details from commit messages."""
+    if _h(repo_name) in HIDDEN_SKIP:
+        return []  # skip entirely
     desc = SENSITIVE_REPOS.get(repo_name)
     if desc is None and repo_name in SENSITIVE_REPOS:
         return []  # skip entirely
@@ -204,6 +245,7 @@ def sanitize_commits(repo_name, commits):
                         "WAHA", "waha", "NotebookLM", "notebooklm",
                         "Priority ERP", "priority"]:
             msg = msg.replace(pattern, "***")
+        msg = _strip_hidden_terms(msg)
         sanitized.append({**c, "message": msg})
     return sanitized
 
@@ -225,7 +267,7 @@ def group_repos_into_drafts(repo_commits):
 
     # Each large repo gets its own draft
     for repo_name, commits in large.items():
-        friendly = REPO_DESCRIPTIONS.get(repo_name, repo_name)
+        friendly = _describe(repo_name)
         commit_lines = [f"- [{c['date'][:10]}] {c['message']}" for c in commits]
         groups.append((friendly, repo_name, "\n".join(commit_lines)))
 
@@ -233,7 +275,7 @@ def group_repos_into_drafts(repo_commits):
     if small_bucket:
         lines = []
         for repo_name, commits in small_bucket.items():
-            friendly = REPO_DESCRIPTIONS.get(repo_name, repo_name)
+            friendly = _describe(repo_name)
             lines.append(f"\n{friendly}:")
             for c in commits:
                 lines.append(f"- [{c['date'][:10]}] {c['message']}")
@@ -306,9 +348,9 @@ def main():
     repo_commits = {}
     for repo in repos:
         name = repo["name"]
-        if name in SKIP_REPOS:
+        if _skip_repo(name):
             continue
-        if repo.get("fork") and name not in REPO_DESCRIPTIONS:
+        if repo.get("fork") and not _known_repo(name):
             continue
 
         commits = fetch_commits_all_branches(name, since_iso)
