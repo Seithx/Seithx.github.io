@@ -6,18 +6,16 @@ source_draft: "drafts/ups-tracking-dashboard"
 tags: [Angular, reverse engineering, REST API, data pipeline, shipping, dashboard]
 ---
 
-This past week on the shipping tracking dashboard project was a whirlwind. The goal is a real-time view of shipments, flagging issues before they blow up. Think mission control for packages, ensuring timely delivery and understanding delays.
+The shipping tracking dashboard gives a real-time view of shipments and flags problems early, so you can see whether things arrive on time and why they're delayed when they don't. This past week:
 
-Here's what went down:
+*   Hooked up a direct REST API path. The data is much more reliable and up to the minute, and the dashboard depends on that.
+*   Got the data-driven logic for "stuck" shipments and SLA detection working. It isn't a simple timer. It looks at multiple data points to find real delays.
+*   Pushed out the new insights dashboard. It visualizes the raw data and the detection logic and gives an overview.
+*   Added a billing audit feature. It was hard to get right, and it matters a lot for the business.
+*   Reorganized the codebase and cleaned up the docs.
 
-*   Hooked up a direct REST API path. This pulls in much more reliable, up-to-the-minute data, which is essential.
-*   Got the data-driven logic for "stuck" shipments and SLA detection working. It's not just a timer, it uses multiple data points to identify genuine delays. Seeing that light up when a shipment *is* stuck feels like a small victory.
-*   Pushed out the new insights dashboard. This visualizes the raw data and detection logic, giving an overview.
-*   Squeezed in a billing audit feature. It was a beast to get right, but super important for the business.
-*   Codebase reorg and docs cleanup happened. Always good to tidy up.
+The part I didn't expect was the "Angular bundle reverse-engineering pipeline" chore. I had to work out the internals and data flows of an existing Angular frontend with no source code and no docs. That meant going through minified JavaScript and guessing what obfuscated variable names do. It took much more time than I planned. This is what working with legacy systems, or components you don't control, looks like.
 
-The biggest headache, and most surprising, was the "Angular bundle reverse-engineering pipeline" chore. I had to dig into an existing Angular frontend, trying to understand its internals and data flows without source code or docs. Felt like a digital archaeologist, sifting minified JavaScript. I wanted to pull my hair out staring at obfuscated variable names, guessing their purpose. It was a rabbit hole, taking way more time than expected. It really showed the pain of legacy systems or integrating components without full control.
-
-After that Angular deep dive, shipping the insights dashboard and billing audit felt incredibly satisfying. It's a good reminder that sometimes the grunt work, the detective work, enables the cool stuff. Connecting raw, messy data to actionable insights and a tangible feature felt good.
+After the Angular work I shipped the insights dashboard and the billing audit.
 
 Next: Performance optimizations and more detailed reporting.

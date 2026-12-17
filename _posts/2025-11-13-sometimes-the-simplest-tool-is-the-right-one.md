@@ -5,16 +5,14 @@ date: 2025-11-13
 source_draft: "drafts/131125"
 ---
 
-It’s been a whirlwind couple of days, jumping between a bunch of different tasks. I’ve been trying to standardize some internal processes, providing quick fixes for manual work, and pushing my main video analysis project forward. It’s a real mix of high-level strategy and getting stuck into the technical details.
+The last couple of days I've been on several things at work: standardizing some internal processes, quick fixes for manual work, and the video analysis project.
 
-*   **The best solution isn't always AI.** I was asked to help with a process where an employee spends 3-10 hours manually comparing printed invoices against our inventory in Excel. My first thought was some complex OCR solution, but after a quick look, I realized the answer was much simpler. We just need to get the invoice as an Excel file from the supplier and use `XLOOKUP`. A five-minute fix that saves hours of work, no AI required.
-*   **Progress on the video analysis project.** We had a good meeting with senior management and got the green light to move forward. We’ve purchased three GoPros to start documenting our assembly lines. The goal is to automatically calculate standard times for tasks, which is an important need right now.
-*   **Hitting some technical roadblocks.** Now for the hard part. I need to figure out the pipeline for the video project. How do I handle super long video files? Should the processing happen locally or in the cloud? Where do we store all this data? And I’m worried that if a browser tab crashes mid-analysis, the results will be lost. Lots to solve here.
-*   **Trying to add value with process flows.** I've been using Claude to create standardized, visual process flows for our assembly steps. The feedback has been positive, but I’m still trying to figure out how to measure the real-world value this brings.
+*   An employee spends 3-10 hours comparing printed invoices against our inventory in Excel by hand. My first thought was OCR. After a quick look, we just need to get the invoice from the supplier as an Excel file and use `XLOOKUP`. A five-minute fix, no AI.
+*   We had a meeting with senior management on the video analysis project and got the green light. We bought three GoPros to start documenting our assembly lines. The goal is to calculate standard times for tasks automatically, which we need right now.
+*   Open questions on the video pipeline: how to handle very long video files, whether processing runs locally or in the cloud, and where to store the data. I'm also worried that if a browser tab crashes mid-analysis, the results will be lost.
+*   I've been using Claude to make standardized, visual process flows for our assembly steps. The feedback has been positive, but I don't know yet how to measure what they're worth in practice.
 
-It’s a good reminder that this job isn't always about building complex AI systems. Sometimes the biggest impact comes from identifying a simple, non-technical solution that saves people from tedious work. These small, practical wins feel just as important as cracking the big technical challenges.
-
-**Next:** Start mapping out the video analysis pipeline, focusing on how to handle long files and where to store the data.
+Next: Start mapping out the video analysis pipeline, focusing on how to handle long files and where to store the data.
 
 ---
 *Tags: process automation, AI, Excel, video analysis, problem solving, lean manufacturing*

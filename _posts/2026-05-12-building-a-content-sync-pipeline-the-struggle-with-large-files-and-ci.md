@@ -6,18 +6,18 @@ source_draft: "drafts/halachot-orvishua"
 tags: [content-sync, CI/CD, git, large-files, automation, data-management]
 ---
 
-This past week, I kicked off the `halachot-orvishua` project. The idea is a reliable pipeline to pull Jewish law content from `orvishua.net`. I want an automated system that checks for new content, downloads it, and then tells me what changed, especially which "mega-files" need re-uploading. It's about keeping a local, updated copy and knowing what's fresh.
+I started the `halachot-orvishua` project. It's a pipeline that pulls Jewish law content from `orvishua.net`, checks for new content on its own, downloads it, and tells me what changed, especially which "mega-files" need re-uploading. Basically a local copy that stays up to date.
 
-This period was mostly about setting up the core infrastructure and figuring out the content flow.
+Most of the time went into the core infrastructure and how the content should flow.
 
-*   **Scripts-only repo, content on Google Drive:** My first big decision was to make this a "scripts-only repo." The actual content wouldn't live in Git; it would be on Google Drive. This immediately caused problems.
-*   **CI facepalm:** My initial CI setup tried to download content. That was a no-go, given the "scripts-only" decision and the sheer size of the content. I had to quickly fix it to a "detect-only" mode where the workflow doesn't try to pull down the actual files. Total facepalm moment, setting CI to do the exact opposite of what I wanted Git to manage.
-*   **Core logic: change detection and notifications:** I got the system to detect changes. Crucially, it now specifies *which* sources needed re-uploading and *exactly which mega-files* were affected. This was a big win, the whole point of the project.
-*   **Evolving content strategy:** The "scripts-only" idea felt clean, but then I realized I needed *some* representation of the output in Git for tracking. I implemented syncing the output to a git-tracked directory. It felt like a necessary compromise. Later, I reorganized everything: scripts into `scripts/`, tracked content into `content/`, using `new_content/` and `content_index.json` for systematic management. It's a constant battle between keeping it simple and making it robust for large, dynamic data.
-*   **Line endings, of course:** Had to add `.gitattributes` and normalize them to LF. Always line endings.
+*   First decision: a scripts-only repo, with the actual content on Google Drive and not in Git. That caused problems right away.
+*   My first CI setup downloaded content, which didn't fit the scripts-only decision or the size of the content. I switched the workflow to a "detect-only" mode that doesn't pull down the actual files.
+*   Change detection and notifications. The system now reports *which* sources need re-uploading and *exactly which mega-files* were affected. That's the main point of the project.
+*   The content strategy kept changing. I realized I needed *some* version of the output in Git for tracking, so I added syncing the output to a git-tracked directory. Later I reorganized: scripts into `scripts/`, tracked content into `content/`, with `new_content/` and `content_index.json` to manage it.
+*   Line endings. Added `.gitattributes` and normalized them to LF.
 
-I finally got a successful sync run, pulling down 2 new Q&A items and confirming 0 new articles. That little green checkmark felt good.
+First successful sync run: 2 new Q&A items pulled down, 0 new articles.
 
-Honestly, the hardest part was wrestling with the content strategy. "Scripts-only, content on Drive" seemed clean, but the practicalities of CI, tracking changes, and needing *some* versioned output meant constant re-evaluation. It felt like I was building the plane while flying it. The "mega-files" aspect really drove home that Git isn't always the right tool for *all* data, but you still need a way to track *metadata* about that data. Architectural decisions are rarely one-and-done; they evolve as you understand the problem better.
+The content layout is where I kept going back and forth. The mega-files don't belong in Git, but I still need to track *metadata* about them somewhere, and I changed the layout while building as that became clear.
 
 Next: Refine the notification content and potentially add more robust error handling.

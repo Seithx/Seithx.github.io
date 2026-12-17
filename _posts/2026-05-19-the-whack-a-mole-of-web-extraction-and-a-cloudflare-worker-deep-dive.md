@@ -6,14 +6,12 @@ source_draft: "drafts/extractorarticlesfromisraelinewssites"
 tags: [web scraping, Cloudflare Workers, Cloud Run, REST API, debugging, JavaScript]
 ---
 
-This past week, my Hebrew News Extractor project was a wild ride. I'm building a system to pull structured article data from various Hebrew news sites for personal analysis, a constant battle against website changes and anti-bot measures. It's a fantastic learning ground.
+My Hebrew News Extractor pulls structured article data from Hebrew news sites for personal analysis, so I'm always dealing with site changes and anti-bot measures.
 
-*   I added two more sites, Makor Rishon and Hakol Hayehudi, bringing the total to 17. Expanding the project always feels good.
-*   Of course, more sites mean more maintenance. I spent a good chunk of time fixing four extraction bugs that popped up after a recent selector review. It's always whack-a-mole. Calcalist also gave me a headache with its DraftJS content, where fallback logic was outside the main selector loop, leading to empty articles. Got that sorted.
-*   Site 14 (C14) was the biggest challenge. Protected by Cloudflare Turnstile, direct HTML scraping was a nightmare. I had a breakthrough earlier by discovering their internal WordPress REST API, which completely bypassed the need to render the full HTML page. This was a huge win for speed and reliability.
-*   Even with the API, I hit new issues. API calls sometimes got blocked or timed out, especially on Cloud Run. This sent me down a proxy rabbit hole. I ended up implementing a Cloudflare Worker to proxy C14's API calls. Debugging network issues, increasing timeouts (from default to 30s!), and exposing detailed error messages from the Worker was a whole new level of complexity. The ultimate solution involved making the browser-side fetch directly to the Worker, bypassing Cloud Run's networking entirely for that specific request path. It felt like untangling a giant ball of yarn, but getting it to work reliably was incredibly satisfying.
-*   On the more mundane side, I documented the Cloud Run configuration, especially around cold starts and site-specific limitations. I also put together a `deploy.sh` script and updated my `CLAUDE.md` notes.
-
-This week felt like a mix of small wins and one giant, frustrating, but ultimately rewarding battle. Adapting to website changes can be draining, but finding elegant solutions, like the Cloudflare Worker proxy for C14, feels like a real level-up in my understanding of web infrastructure.
+*   Added two more sites, Makor Rishon and Hakol Hayehudi. The total is now 17.
+*   Fixed four extraction bugs that showed up after a recent selector review. Calcalist was returning empty articles: with its DraftJS content, the fallback logic was outside the main selector loop. That's fixed.
+*   Site 14 (C14) is behind Cloudflare Turnstile, so scraping the HTML directly didn't work. Earlier I found their internal WordPress REST API, so I don't need to render the full HTML page at all. That made it much faster and more reliable.
+*   API calls to C14 still sometimes got blocked or timed out, especially on Cloud Run. I put a Cloudflare Worker in front of C14's API calls. Debugging the network issues, raising timeouts (from default to 30s), and getting detailed error messages out of the Worker took a while. What finally worked was having the browser-side fetch go straight to the Worker, so that request path skips Cloud Run's networking completely. Now it works reliably.
+*   Documented the Cloud Run configuration, mostly cold starts and site-specific limitations. Wrote a `deploy.sh` script and updated my `CLAUDE.md` notes.
 
 Next: Continue refining existing extractors and tackle the next batch of sites.

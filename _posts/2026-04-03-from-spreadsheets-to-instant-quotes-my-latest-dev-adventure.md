@@ -6,18 +6,18 @@ source_draft: "drafts/shipping-calculator"
 tags: [React, TypeScript, Desktop App, Vitest, Refactoring, Logistics]
 ---
 
-Hey everyone! Just wrapped up a pretty satisfying project this month: a shipping cost calculator for a logistics company. Their sales team was seriously bogged down, spending way too much time cross-referencing endless Excel spreadsheets to figure out rates, especially with multi-item shipments and tricky dimensional weight rules. My mission: Build a React + TypeScript desktop app that makes that whole process instant, accurate, and way less painful, even offering smart tips like 'reduce one dimension by 3cm to avoid the oversized surcharge.'
+This month I finished a shipping cost calculator for a logistics company. Their sales team spent too much time cross-referencing Excel spreadsheets to work out rates, especially for multi-item shipments and dimensional weight rules. I built a React + TypeScript desktop app that does it instantly and gives tips like 'reduce one dimension by 3cm to avoid the oversized surcharge.'
 
-This month was mostly about hardening the codebase and making sure it was rock solid:
+Most of the month went into hardening the code:
 
-*   **Componentizing the monolith:** Broke down the huge `App.tsx` into 6 focused, manageable components. Much cleaner now!
-*   **TypeScript strictness:** Crushed all 52 TypeScript strict-mode errors. The codebase was a bit `any`-heavy before, so this was a big win for type safety.
-*   **Testing the beast:** Wrote a solid suite of 74 Vitest tests, covering all sorts of weight ranges, zones, and tricky edge cases in the pricing logic.
-*   For state persistence, I added `localStorage` to keep the form state persistent, so the app remembers where you left off even after a restart.
-*   **Custom icon:** Built a custom app icon for the Windows EXE build, giving it a nice polished feel.
-*   Dealing with ESLint v9 dropping mid-refactor completely broke my existing config. That took way too long to sort out.
-*   And the usual Windows GitBash `npm` output weirdness, resorting to redirecting output to temp files. A recurring theme on my setup!
+*   Broke the huge `App.tsx` into 6 smaller components.
+*   Fixed all 52 TypeScript strict-mode errors. The code used `any` a lot before.
+*   Wrote 74 Vitest tests for weight ranges, zones, and edge cases in the pricing logic.
+*   Added `localStorage` so the form state persists after a restart.
+*   Made a custom app icon for the Windows EXE build.
+*   ESLint v9 came out in the middle of the refactor and broke my config. That took too long to fix.
+*   Windows GitBash mangled `npm` output again, so I redirected output to temp files. This keeps happening on my setup.
 
-This wasn't the kind of project that gets flashy headlines, but honestly, there's a deep, quiet satisfaction in building a tool that completely transforms a slow, error-prone manual process into something instant and reliable. The pricing logic, with all its dimensional weight comparisons, pallet thresholds, and quarterly zone changes, was a beast to tame. Knowing that my 74-test suite is there, meticulously checking every calculation, gives me huge confidence that every quote going out is spot on. That's the real win here.
+The pricing logic was the hard part: dimensional weight comparisons, pallet thresholds, and zones that change every quarter. The 74 tests check every calculation.
 
-Next: Diving into some new backend tech for an upcoming project.
+Next: Starting on some new backend tech for an upcoming project.
