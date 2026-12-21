@@ -23,6 +23,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from secret_scan import find_secrets  # noqa: E402
+
 API = "https://dev.to/api"
 SITE_URL = os.environ.get("SITE_URL", "https://seithx.github.io").rstrip("/")
 POSTS_DIR = Path(os.environ.get("POSTS_DIR", "_posts"))
@@ -141,6 +144,12 @@ def main():
     counts = {"skip": 0, "update": 0, "publish": 0, "create": 0, "error": 0}
     first_write = True
     for p in posts:
+        hits = find_secrets(p["title"] + "\n" + p["body"])
+        if hits:
+            counts["error"] += 1
+            print(f"[BLOCKED] {p['file']}: looks like it holds a secret, not sent to Dev.to: "
+                  + "; ".join(f"line {n} {name}" for n, name, _ in hits))
+            continue
         cands = [a for a in by_url.get(norm_url(p["url"]), []) if a["id"] not in used]
         how = "url"
         if not cands:
