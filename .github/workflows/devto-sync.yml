@@ -1,0 +1,52 @@
+name: Sync posts to Dev.to
+
+# Keeps every Dev.to article matching the post in _posts/ and published,
+# with the blog post as the canonical (original) URL.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "_posts/**"
+      - "scripts/devto_sync.py"
+      - ".github/workflows/devto-sync.yml"
+  # Posts committed by other workflows (GITHUB_TOKEN) don't fire "push",
+  # so also run after they finish.
+  workflow_run:
+    workflows:
+      - "Publish cleaned blog post from drafts (Gemini 3.5 Flash)"
+      - "One-time humanize existing posts"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only log what would change"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync to Dev.to
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          # Dry run on manual runs by default, and on pushes whose commit
+          # message contains [devto-dry-run].
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[devto-dry-run]')) }}
+        run: python scripts/devto_sync.py
