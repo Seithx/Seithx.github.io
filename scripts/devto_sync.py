@@ -103,11 +103,6 @@ def norm_url(u):
     return re.sub(r"\.html$", "", u)
 
 
-def same_tags(a, b):
-    # Dev.to maps some tags to an alias (agent -> agents), so ignore plurals.
-    return sorted(t.rstrip("s") for t in (a or [])) == sorted(t.rstrip("s") for t in (b or []))
-
-
 def norm_title(t):
     return re.sub(r"[^a-z0-9]", "", (t or "").lower())
 
@@ -161,6 +156,7 @@ def main():
             "published": True,
             "canonical_url": p["url"],
         }
+        # Tags are sent but not compared: Dev.to renames some (webdevelopment -> webdev).
         if p["tags"]:  # posts without tags keep whatever tags Dev.to has
             payload["tags"] = p["tags"]
 
@@ -171,7 +167,6 @@ def main():
                 and (art.get("title") or "") == p["title"]
                 and (art.get("body_markdown") or "").strip() == p["body"].strip()
                 and norm_url(art.get("canonical_url")) == norm_url(p["url"])
-                and (not p["tags"] or same_tags(art.get("tag_list"), p["tags"]))
             )
             if same:
                 counts["skip"] += 1
@@ -182,10 +177,7 @@ def main():
                 ("title", (art.get("title") or "") != p["title"]),
                 ("body", (art.get("body_markdown") or "").strip() != p["body"].strip()),
                 ("canonical", norm_url(art.get("canonical_url")) != norm_url(p["url"])),
-                ("tags", bool(p["tags"]) and not same_tags(art.get("tag_list"), p["tags"])),
             ) if bad]
-            if "tags" in diff:
-                print(f"          tags on Dev.to {sorted(art.get('tag_list') or [])} vs blog {sorted(p['tags'])}")
             if "title" in diff:
                 print(f"          title on Dev.to {art.get('title')!r}")
             if "body" in diff and art.get("published"):
