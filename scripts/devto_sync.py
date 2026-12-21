@@ -172,8 +172,23 @@ def main():
                 counts["skip"] += 1
                 print(f"[SKIP]    {p['file']} (id {art['id']}, already matches)")
                 continue
+            diff = [k for k, bad in (
+                ("published", not art.get("published")),
+                ("title", (art.get("title") or "") != p["title"]),
+                ("body", (art.get("body_markdown") or "").strip() != p["body"].strip()),
+                ("canonical", norm_url(art.get("canonical_url")) != norm_url(p["url"])),
+                ("tags", bool(p["tags"]) and sorted(art.get("tag_list") or []) != sorted(p["tags"])),
+            ) if bad]
+            if "tags" in diff:
+                print(f"          tags on Dev.to {sorted(art.get('tag_list') or [])} vs blog {sorted(p['tags'])}")
+            if "title" in diff:
+                print(f"          title on Dev.to {art.get('title')!r}")
+            if "body" in diff and art.get("published"):
+                a_b, p_b = (art.get("body_markdown") or "").strip(), p["body"].strip()
+                i = next((n for n, (x, y) in enumerate(zip(a_b, p_b)) if x != y), min(len(a_b), len(p_b)))
+                print(f"          body differs at char {i}: Dev.to {a_b[max(0,i-40):i+40]!r} | blog {p_b[max(0,i-40):i+40]!r}")
             action = "update" if art.get("published") else "publish"
-            print(f"[{action.upper():7}] {p['file']} -> id {art['id']} (matched by {how}, was {'published' if art.get('published') else 'draft'})")
+            print(f"[{action.upper():7}] {p['file']} -> id {art['id']} (matched by {how}, was {'published' if art.get('published') else 'draft'}; differs: {', '.join(diff)})")
         else:
             action = "create"
             print(f"[CREATE]  {p['file']} (no match on Dev.to)")
