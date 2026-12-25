@@ -2,7 +2,6 @@
 layout: post
 title: "Automating the brain: Daily syncs and GitHub Actions fun"
 date: 2026-04-24
-source_draft: "drafts/rationalbelief-rag-pipeline"
 tags: [RAG, GitHub Actions, automation, CI/CD, Python, knowledge base]
 ---
 

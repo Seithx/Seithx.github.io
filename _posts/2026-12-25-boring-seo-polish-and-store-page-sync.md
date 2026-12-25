@@ -2,7 +2,6 @@
 layout: post
 title: "Boring SEO polish and store page sync"
 date: 2026-12-25
-source_draft: "drafts/smarthebrewrtl-extension-landing-20261213"
 tags: [chrome-extension, seo, web-dev, open-graph, maintenance]
 ---
 

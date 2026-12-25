@@ -2,7 +2,6 @@
 layout: post
 title: "Shipping calculator: Bulk, sessions, and AI brain-bending"
 date: 2026-04-17
-source_draft: "drafts/ups-shipping-calculator"
 tags: [shipping, bulk upload, session management, AI integration, debugging, web development]
 ---
 

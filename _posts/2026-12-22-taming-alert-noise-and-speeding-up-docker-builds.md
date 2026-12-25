@@ -2,7 +2,6 @@
 layout: post
 title: "Taming alert noise and speeding up Docker builds"
 date: 2026-12-22
-source_draft: "drafts/waha-monitor-20261220"
 tags: [docker, self-hosted, backend, devops, alert-fatigue]
 ---
 

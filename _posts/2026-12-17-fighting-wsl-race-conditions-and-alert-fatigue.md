@@ -2,7 +2,6 @@
 layout: post
 title: "Fighting WSL race conditions and alert fatigue"
 date: 2026-12-17
-source_draft: "drafts/waha-monitor-20261213"
 tags: [wsl, docker, monitoring, homelab, devops, hyper-v]
 ---
 

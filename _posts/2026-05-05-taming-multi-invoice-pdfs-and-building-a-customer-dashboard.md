@@ -2,7 +2,6 @@
 layout: post
 title: "Taming multi-invoice PDFs and building a customer dashboard"
 date: 2026-05-05
-source_draft: "drafts/invoice-system"
 tags: [AI, LLM, Google Apps Script, data extraction, invoice processing, automation, dashboard, debugging]
 ---
 

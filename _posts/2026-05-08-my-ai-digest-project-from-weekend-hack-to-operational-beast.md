@@ -2,7 +2,6 @@
 layout: post
 title: "My AI digest project: From weekend hack to operational beast"
 date: 2026-05-08
-source_draft: "drafts/information-hub"
 tags: [AI, LLM, Docker, Windows, Automation, Personal Project, Gemini, Debugging]
 ---
 

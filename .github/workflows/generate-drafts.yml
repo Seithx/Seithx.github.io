@@ -59,7 +59,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GOOGLE_API }}
           GEMINI_MODEL: gemini-3.5-flash
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_TOKEN: ${{ github.token }}  # sees public repos only, on purpose
         run: python scripts/generate_drafts.py
 
       - name: Commit & push new drafts

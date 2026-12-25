@@ -2,7 +2,6 @@
 layout: post
 title: "Cracking the SEO Code for SmartHebrewRTL"
 date: 2026-04-07
-source_draft: "drafts/smarthebrewrtl-extension-landing"
 tags: [SEO, Web Development, SmartHebrewRTL, Landing Page, Structured Data, Google Search Console]
 ---
 

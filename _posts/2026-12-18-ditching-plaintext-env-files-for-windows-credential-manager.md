@@ -2,7 +2,6 @@
 layout: post
 title: "Ditching plaintext .env files for Windows Credential Manager"
 date: 2026-12-18
-source_draft: "drafts/ups-tracking-dashboard-20261201"
 tags: [security, windows, api-keys, tech-debt, developer-log]
 ---
 

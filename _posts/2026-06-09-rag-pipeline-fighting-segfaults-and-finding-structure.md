@@ -2,7 +2,6 @@
 layout: post
 title: "RAG pipeline: Fighting segfaults and finding structure"
 date: 2026-06-09
-source_draft: "drafts/bidi-doc-rag-pipeline"
 tags: [RAG, pipeline, debugging, segfaults, document processing, data quality]
 ---
 

@@ -2,7 +2,6 @@
 layout: post
 title: "Catching silent failures with dead-man switches and Healthchecks.io"
 date: 2026-12-04
-source_draft: "drafts/waha-monitor-20261202"
 tags: [devops, healthchecks, self-hosted, python, monitoring, automations]
 ---
 

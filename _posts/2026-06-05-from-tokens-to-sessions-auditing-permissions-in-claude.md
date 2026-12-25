@@ -2,7 +2,6 @@
 layout: post
 title: "From tokens to sessions: auditing permissions in Claude"
 date: 2026-06-05
-source_draft: "drafts/claude-session-audit"
 tags: [claude, audit, permissions, sessions, debugging, javascript]
 ---
 

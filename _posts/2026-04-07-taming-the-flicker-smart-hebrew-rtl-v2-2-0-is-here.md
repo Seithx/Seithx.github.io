@@ -2,7 +2,6 @@
 layout: post
 title: "Taming the Flicker: `smart-hebrew-rtl` v2.2.0 is Here!"
 date: 2026-04-07
-source_draft: "drafts/smart-hebrew-rtl"
 tags: [browser extension, RTL, flicker-free, MutationObserver, web development, side project]
 ---
 

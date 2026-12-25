@@ -2,7 +2,6 @@
 layout: post
 title: "Maintenance Mode: Small Wins, Big Impact"
 date: 2026-04-03
-source_draft: "drafts/side-projects-roundup"
 tags: [Electron, Python, DevOps, Maintenance, Productivity, SEO]
 ---
 

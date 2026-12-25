@@ -2,7 +2,6 @@
 layout: post
 title: "Getting ready for prime time: Bugs, bundles, and installers"
 date: 2026-05-22
-source_draft: "drafts/enhanchedsynagouge"
 tags: [desktop app, installer, data persistence, debugging, date time, Inno Setup]
 ---
 

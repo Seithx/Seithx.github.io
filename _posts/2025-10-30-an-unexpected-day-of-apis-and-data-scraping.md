@@ -2,7 +2,6 @@
 layout: post
 title: "An Unexpected Day of APIs and Data Scraping"
 date: 2025-10-30
-source_draft: "drafts/301025"
 ---
 
 I wasn't planning to code on my day off, but a quick request came in: which neighborhood are thousands of Jerusalem addresses in. After that I started on web scraping for a new RAG project.

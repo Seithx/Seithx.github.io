@@ -2,7 +2,6 @@
 layout: post
 title: "RAG's dirty secret: data prep is the real fight"
 date: 2026-04-28
-source_draft: "drafts/rag-document-cleanup"
 tags: [RAG, LLM, data quality, data pipeline, Gemini, Python]
 ---
 

@@ -2,7 +2,6 @@
 layout: post
 title: "A Day of Consulting, Coding, and Scope Creep"
 date: 2025-10-19
-source_draft: "drafts/191025"
 ---
 
 Today I had a call with a startup consultant about an idea of mine, then an unexpected call where I advised a team on an LLM solution, and at the end of the day I fixed a personal project that has been buggy for a while.

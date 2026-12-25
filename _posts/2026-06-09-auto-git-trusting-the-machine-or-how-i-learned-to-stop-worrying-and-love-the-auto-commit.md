@@ -2,7 +2,6 @@
 layout: post
 title: "Auto-GIT: Trusting the machine (or, how I learned to stop worrying and love the auto-commit)"
 date: 2026-06-09
-source_draft: "drafts/auto-git"
 tags: [git, automation, devops, workflow, ssh, config]
 ---
 

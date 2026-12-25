@@ -2,7 +2,6 @@
 layout: post
 title: "Kicking off the LLM code token toolkit"
 date: 2026-05-29
-source_draft: "drafts/claude-code-token-toolkit"
 tags: [LLM, tokenization, side project, developer tools, code analysis, personal project]
 ---
 

@@ -2,7 +2,6 @@
 layout: post
 title: "Hardening my home server so it stops waking me up"
 date: 2026-12-08
-source_draft: "drafts/waha-monitor-20261206"
 tags: [ubuntu, docker, self-hosted, monitoring, devops]
 ---
 

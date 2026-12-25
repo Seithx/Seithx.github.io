@@ -2,7 +2,6 @@
 layout: post
 title: "Wrestling with data: OCR, monitors, and the never-ending quest for clean info"
 date: 2026-05-01
-source_draft: "drafts/mikyab-rag-pipeline"
 tags: [RAG, data engineering, OCR, content monitor, data pipeline, Hebrew]
 ---
 
