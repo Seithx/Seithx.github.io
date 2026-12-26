@@ -284,7 +284,7 @@ that capture:
 
 RULES:
 - Write up to 600 words of raw, informal notes, fewer when there is little to tell
-- Use the developer's voice: first person, honest, sometimes self-deprecating
+- Use the developer's voice: first person, plain and factual
 - Do NOT format as a finished blog post -- this is raw input for another LLM
 - Start with "Raw dev notes --" and a rough title idea
 - Include enough detail for a blog-post editor to work with
