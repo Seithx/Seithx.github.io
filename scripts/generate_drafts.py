@@ -227,6 +227,15 @@ def sanitize_commits(repo_name, commits):
     return sanitized
 
 
+def drop_automatic(commits):
+    """Drop messages that repeat (3 times or more, digits ignored) and sync or merge noise."""
+    key = lambda c: re.sub(r"\d+", "#", c["message"].strip().lower())
+    counts = {}
+    for c in commits:
+        counts[key(c)] = counts.get(key(c), 0) + 1
+    return [c for c in commits if counts[key(c)] < 3 and not re.match(r"(auto[- ]?sync|merge (branch|pull)|bump )", key(c))]
+
+
 def group_repos_into_drafts(repo_commits):
     """Group repos into draft topics. Returns list of (title, commit_text) pairs."""
     # Combine small repos, keep large ones separate
@@ -270,16 +279,17 @@ that capture:
 1. What the project is and why it exists (2-3 sentences of background)
 2. What was done in this period (key features, fixes, milestones)
 3. What was hard or surprising (struggles, bugs, unexpected lessons)
-4. A personal reflection (how it felt, what was learned, how it connects to growth)
+4. What was learned, only if the commits show it
 5. What's next (1 line)
 
 RULES:
-- Write 300-600 words of raw, informal notes
+- Write up to 600 words of raw, informal notes, fewer when there is little to tell
 - Use the developer's voice: first person, honest, sometimes self-deprecating
 - Do NOT format as a finished blog post -- this is raw input for another LLM
 - Start with "Raw dev notes --" and a rough title idea
 - Include enough detail for a blog-post editor to work with
 - Keep it grounded in the actual commits -- don't invent features that aren't there
+- Never invent feelings, motives, events, numbers or plans. If the commits do not show it, leave it out, and write less
 """
 
 # The same privacy rules go to both steps (draft and post). They come last, so they win.
@@ -338,6 +348,12 @@ def main():
 
         commits = sanitize_commits(name, commits)
         if not commits:
+            continue
+
+        # Automatic commits ("update count.json" fifty times) are not a story.
+        commits = drop_automatic(commits)
+        if not commits:
+            print(f"  {name}: only automatic commits, skipped")
             continue
 
         print(f"  {name}: {len(commits)} commits across branches")
