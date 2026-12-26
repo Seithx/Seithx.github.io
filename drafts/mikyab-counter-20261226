@@ -1,0 +1,22 @@
+Raw dev notes -- Storing state in Git: The horror of 50 `update count.json` commits
+
+Background:
+This project (`mikyab-counter`) is a simple, lightweight counter utility built to track basic hits or event counts for static pages without running a heavy backend. The original idea was ultra-minimalist: instead of provisioning a real database or hosting an external server, just store the count state in a single JSON file (`count.json`) right inside the repository and update it via automated script triggers.
+
+What was done:
+- Processed a massive batch of automated count updates on December 26.
+- Each event increment updated `count.json` and committed it directly back to the main branch.
+- Accumulated dozens of identical commits in a single day, all automatically generated with the commit message `update count.json`.
+
+What was hard or surprising:
+- The sheer commit log pollution is ridiculous. Opening `git log` and scrolling through 50 identical `update count.json` messages in a row is hilarious, but practically a nightmare.
+- Realized very quickly that using Git as a database completely destroys git history usability. Good luck finding a real code change or bisecting a bug when 95% of your history is automated state writes to a JSON file.
+- The overhead of making a git commit for tiny state updates is totally unsustainable—repos aren't designed to act as high-frequency key-value stores, and repo history bloats super fast.
+
+Personal reflection:
+- I definitely fell into the "clever hack" trap here. I thought I was being smart by avoiding database infrastructure and just letting Git manage state storage for free. 
+- Seeing my git commit graph get hijacked by endless `update count.json` commits was a great reality check. It's a textbook example of confusing version control with application data persistence.
+- It was a good, low-stakes lesson in architectural boundaries: code history belongs in Git; dynamic runtime state belongs in a proper data store, no matter how small the project is.
+
+What's next:
+Move the counter state persistence out of Git and into a proper lightweight key-value store or micro database so the repository log stays clean.
