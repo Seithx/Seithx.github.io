@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: data:; connect-src https://api.github.com https://asaf-lecht.github.io; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>404</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ea,#25211c);--ink:light-dark(#2b2721,#ddd3c3);--soft:light-dark(#5f584c,#b3a795);--line:light-dark(#cdbf9f,#5a4f41);--btn:light-dark(#1c1c1c,#ffd23f);--btn-ink:light-dark(#ffd23f,#1c1c1c);--link:light-dark(#7a4419,#e0ab7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,calc((100% - 760px)/2))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:is(button,input,textarea,select,summary,[contenteditable]):focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+[hidden]{display:none!important}
+input,textarea,select{display:block;width:100%;min-height:44px;direction:rtl;text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+textarea{resize:vertical;field-sizing:content;min-height:76px}
+input[type=url],#address{direction:ltr;text-align:left}
+label{display:block;font-weight:600;margin-top:14px}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;margin-top:6px}
+.tick input{width:22px;height:22px;min-height:0;flex:none;accent-color:#d99a00}
+.hint{color:var(--soft);font-size:15px;margin:4px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:12px}
+.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:600;padding-inline:24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#ffd23f;color:#1c1c1c;padding-block:14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}
+#state{font-size:15px;font-weight:600}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 3px 6px}
+nav button{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button[aria-current=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:600}
+#title{font-size:26px;font-weight:800;line-height:1.3;min-height:0}
+#tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);padding-block:8px;margin-top:10px}
+#tools button{border-radius:10px;padding:0 12px}
+#tools [aria-pressed=true]{background:var(--btn);color:var(--btn-ink)}
+#text{border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-height:44vh;font-size:18px;line-height:1.75;overflow-wrap:anywhere;text-align:right}
+#text.none::before{content:attr(data-hint);color:var(--soft);float:right;height:0;pointer-events:none}
+#text p{margin:0 0 .9em}#text h2{font-size:24px;line-height:1.25;margin:1em 0 .4em}
+#text blockquote { position: relative; width: fit-content; max-width: 100%; margin: 1.25rem 0 1.5rem; padding: .15rem 2.1rem; font-size: 1.08em; }
+#text blockquote::before, #text blockquote::after { content: ""; position: absolute; width: 1.3rem; height: .9rem; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 36 25'%3E%3Cpath d='M10 3a7 7 0 1 0 2.6 13.5C11.6 19.6 9 22 5.5 23.2l1 2.3C13.5 23.5 17.5 18 17.5 10.5A7.3 7.3 0 0 0 10 3zM29 3a7 7 0 1 0 2.6 13.5C30.6 19.6 28 22 24.5 23.2l1 2.3C32.5 23.5 36.5 18 36.5 10.5A7.3 7.3 0 0 0 29 3z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 36 25'%3E%3Cpath d='M10 3a7 7 0 1 0 2.6 13.5C11.6 19.6 9 22 5.5 23.2l1 2.3C13.5 23.5 17.5 18 17.5 10.5A7.3 7.3 0 0 0 10 3zM29 3a7 7 0 1 0 2.6 13.5C30.6 19.6 28 22 24.5 23.2l1 2.3C32.5 23.5 36.5 18 36.5 10.5A7.3 7.3 0 0 0 29 3z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#text blockquote::before { inset-inline-start: 0; top: .35rem; }
+#text blockquote::after { inset-inline-end: 0; bottom: .45rem; transform: rotate(180deg); }
+#text blockquote > :last-child { margin-bottom: 0; }
+#text blockquote p{margin:0 0 .6em}
+#text a{color:var(--link)}#text figure{margin:12px 0;text-align:center}
+#text img{max-width:100%;max-height:420px;border-radius:6px}
+</style>
+<p id="nothing" style="padding:40px 16px;text-align:center" dir="ltr">404</p>
+<header id="top" hidden><h1>כתיבת טור</h1><span id="state" role="status">טוען את הטיוטות...</span></header>
+<main id="door" hidden>
+<style>#door{padding-block:28px}#door ol{padding-inline-start:22px}#door .main{margin-top:18px}#bad{font-weight:600}</style>
+<p>הדף שומר את הטורים ישירות ב-GitHub. בפעם הראשונה בכל מכשיר מדביקים כאן את המפתח.</p>
+<form id="enter"><label for="repo">המחסן של הטיוטות</label><input id="repo" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr">
+<label for="key">המפתח</label><input id="key" name="password" type="password" autocomplete="current-password" dir="ltr">
+<p class="hint">נשמר רק בדפדפן הזה, ונשלח רק ל-GitHub.</p><button class="main">כניסה</button><p id="bad" role="alert"></p></form>
+</main>
+<main id="desk" hidden>
+<p id="renew" class="hint" hidden></p>
+<nav id="list" aria-label="הטיוטות שלי"><button id="new" type="button">+ טור חדש</button></nav>
+<label for="title">כותרת</label>
+<textarea id="title" data-f="title" rows="1" placeholder="למשל: נובי גוד, ומה עם שבועות?"></textarea>
+<label for="subtitle">כותרת משנה</label>
+<textarea id="subtitle" data-f="subtitle" placeholder="משפט או שניים מתחת לכותרת, וגם במייל ובטלגרם"></textarea>
+<label id="text-label">הטור</label>
+<section>
+<div id="tools" role="toolbar" aria-label="עיצוב הטקסט">
+<button type="button" data-c="bold" title="Ctrl+B"><b>מודגש</b></button><button type="button" data-c="italic" title="Ctrl+I"><i>נטוי</i></button><button type="button" data-b="h2" title="Ctrl+Alt+2">כותרת ביניים</button><button type="button" data-b="blockquote" title="Ctrl+Shift+9">ציטוט</button><button type="button" data-c="insertUnorderedList" title="Ctrl+Shift+8">רשימת נקודות</button><button type="button" id="link" title="Ctrl+K">קישור לאתר</button><button type="button" id="pic">הוספת תמונה</button>
+</div>
+<div class="card" id="linkbox" hidden><p id="linkhead"></p>
+<div id="linkwordbox"><label for="linkword">המילים שיופיעו בטור</label><input id="linkword" placeholder="למשל: הסקר המלא"></div>
+<label for="linkurl">לאן הקישור מוביל? מדביקים כאן כתובת של דף</label><input id="linkurl" type="url" placeholder="https://www.idi.org.il/...">
+<div class="row"><button type="button" class="main" id="linkok">לשמור את הקישור</button><button type="button" id="linkno">להוריד את הקישור מהמילים</button><button type="button" id="linkclose">לסגור</button></div></div>
+<p class="hint">מסמנים מילים ולוחצים. לחיצה נוספת מורידה. אפשר גם במקלדת: Ctrl+B מודגש, Ctrl+I נטוי, Ctrl+K קישור, Ctrl+Z לבטל. שורה שמתחילה ונגמרת ב-" הופכת לציטוט לבד.</p>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<div id="text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="text-label" data-hint="כותבים כאן, או מדביקים. מספרים ואנגלית בסדר."></div>
+</section>
+<div class="row" id="back"><button type="button" data-c="undo" title="Ctrl+Z">לבטל את השינוי האחרון</button><button type="button" data-c="redo" title="Ctrl+Y">להחזיר את מה שביטלתי</button></div>
+<p class="hint" id="count"></p>
+<style>
+details{border-top:1px solid var(--line);margin-top:22px}
+summary{font-size:21px;font-weight:800;padding-block:14px 8px;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.card img{max-width:140px;max-height:110px;border-radius:6px;display:block}
+.card label:first-child{margin-top:0}
+#tags button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+#go{border:2px solid #d99a00;border-radius:12px;padding:14px 16px;margin-block:26px}
+#go h2{font-size:21px;margin:0}#go ul{margin:6px 0;padding-inline-start:22px}
+footer{padding-block:4px 36px}
+</style>
+<details id="d-pics" open><summary>תמונות</summary>
+<p class="hint">הראשונה פותחת את הטור, והיא גם התמונה בוואטסאפ ובטלגרם. מוסיפים עם הכפתור "הוספת תמונה" שמעל הטקסט, והיא נכנסת במקום שבו עמד הסמן.</p>
+<div id="pics"></div></details>
+<details id="d-site" open><summary>כדי לעלות לאתר</summary>
+<label for="summary">הטור בקצרה</label><textarea id="summary" data-f="summary" placeholder="3 עד 5 משפטים"></textarea>
+<label id="tags-label">תגיות, 3 עד 5</label><div class="row" id="tags" role="group" aria-labelledby="tags-label"></div>
+<label for="newTags">תגיות חדשות, עם פסיק ביניהן</label><input id="newTags" data-f="newTags" placeholder="למשל: שבת, כשרות">
+<label>מקורות</label><div id="sources"></div><div class="row"><button type="button" id="addsource">+ מקור</button></div>
+<label for="address">הכתובת באתר, באנגלית</label><input id="address" data-f="address" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="novi-god"><p class="hint" id="address-hint">אותיות קטנות ומקף. אחרי הפרסום אי אפשר לשנות.</p>
+<label for="ai">התווית על AI, מתחת לתגיות</label><select id="ai" data-f="ai"><option value="assisted">נכתב בעזרת AI</option><option value="none">בלי AI בכלל</option></select>
+<label class="tick"><input type="checkbox" id="audio" data-f="audio">הקראה בקול</label></details>
+<details id="d-send"><summary>רק אם שולחים לקוראים</summary>
+<p class="hint">במייל אי אפשר לתקן טעות, ולכן כל מספר וכל ציטוט של 3 מילים ומעלה צריכים מקור. הדף מוצא אותם לבד.</p><div id="quotes"></div></details>
+<details id="d-extra"><summary>אפשר לדלג</summary>
+<label for="seo">הכותרת בגוגל</label><input id="seo" data-f="seo" placeholder="ריק: הכותרת הרגילה">
+<label for="desc">התיאור בגוגל ובוואטסאפ</label><textarea id="desc" data-f="desc" placeholder="עד 160 אותיות. ריק: כותרת המשנה"></textarea>
+<label for="note">הערות ל-Claude</label><textarea id="note" data-f="note" placeholder="משהו לבדוק, רעיון לתמונה"></textarea></details>
+<section id="go"><h2>לפרסם</h2>
+<label class="tick"><input type="radio" name="what" value="site" id="w-site" checked>לעלות לאתר</label>
+<label class="tick"><input type="radio" name="what" value="readers" id="w-readers">לעלות לאתר, ולשלוח במייל ובטלגרם</label>
+<div id="missing"></div>
+<div class="row"><button type="button" id="publish" class="main">לפרסם</button><button type="button" id="help">לבקש מ-Claude להשלים</button></div>
+<div id="result" role="status"></div></section>
+<div class="row"><button type="button" id="del">מחיקת הטיוטה</button><button type="button" id="leave">לנתק את המכשיר הזה</button></div>
+<footer class="hint">נשמר לבד במכשיר, וכעבור כמה שניות גם ב-GitHub. רק אתה רואה. שום דבר לא עולה לאתר לפני שלוחצים על "לפרסם" ומאשרים.</footer>
+</main>
+<script src="purify.min.js"></script>
+<script src="turndown.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

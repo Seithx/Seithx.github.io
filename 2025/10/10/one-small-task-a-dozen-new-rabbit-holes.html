@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="WznyTvT7BxToVS-FvHH9x5cX1SffNnYUGs-h5B3dIqU" />
+  <meta name="keywords" content="Asaf Lecht, אסף לכט, AI, Data Engineering, Python, TypeScript, Automation, RAG, Hebrew, Developer Blog" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>AL</text></svg>" /><!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>One Small Task, a Dozen New Rabbit Holes | Asaf Lecht - Dev Blog</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="One Small Task, a Dozen New Rabbit Holes" />
+<meta name="author" content="Asaf Lecht" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="I wanted to free up space on my phone. After three days working in Termux I compressed a bunch of videos and got back 10GB. Once that script worked I started on a lot of new ideas." />
+<meta property="og:description" content="I wanted to free up space on my phone. After three days working in Termux I compressed a bunch of videos and got back 10GB. Once that script worked I started on a lot of new ideas." />
+<link rel="canonical" href="https://seithx.github.io/2025/10/10/one-small-task-a-dozen-new-rabbit-holes.html" />
+<meta property="og:url" content="https://seithx.github.io/2025/10/10/one-small-task-a-dozen-new-rabbit-holes.html" />
+<meta property="og:site_name" content="Asaf Lecht - Dev Blog" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2025-10-10T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="One Small Task, a Dozen New Rabbit Holes" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Asaf Lecht"},"dateModified":"2025-10-10T00:00:00+00:00","datePublished":"2025-10-10T00:00:00+00:00","description":"I wanted to free up space on my phone. After three days working in Termux I compressed a bunch of videos and got back 10GB. Once that script worked I started on a lot of new ideas.","headline":"One Small Task, a Dozen New Rabbit Holes","mainEntityOfPage":{"@type":"WebPage","@id":"https://seithx.github.io/2025/10/10/one-small-task-a-dozen-new-rabbit-holes.html"},"url":"https://seithx.github.io/2025/10/10/one-small-task-a-dozen-new-rabbit-holes.html"}</script>
+<!-- End Jekyll SEO tag -->
+<link rel="stylesheet" href="/assets/main.css"><link type="application/atom+xml" rel="alternate" href="https://seithx.github.io/feed.xml" title="Asaf Lecht - Dev Blog" /></head>
+<body><header class="site-header" role="banner">
+
+  <div class="wrapper"><a class="site-title" rel="author" href="/">Asaf Lecht - Dev Blog</a><nav class="site-nav">
+        <input type="checkbox" id="nav-trigger" class="nav-trigger" />
+        <label for="nav-trigger">
+          <span class="menu-icon">
+            <svg viewBox="0 0 18 15" width="18px" height="15px">
+              <path d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.032C17.335,0,18,0.665,18,1.484L18,1.484z M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.032C17.335,6.031,18,6.696,18,7.516L18,7.516z M18,13.516C18,14.335,17.335,15,16.516,15H1.484 C0.665,15,0,14.335,0,13.516l0,0c0-0.82,0.665-1.483,1.484-1.483h15.032C17.335,12.031,18,12.695,18,13.516L18,13.516z"/>
+            </svg>
+          </span>
+        </label>
+
+        <div class="trigger"><a class="page-link" href="/about/">About</a></div>
+      </nav></div>
+</header>
+<main class="page-content" aria-label="Content">
+      <div class="wrapper">
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <header class="post-header">
+    <h1 class="post-title p-name" itemprop="name headline">One Small Task, a Dozen New Rabbit Holes</h1>
+    <p class="post-meta">
+      <time class="dt-published" datetime="2025-10-10T00:00:00+00:00" itemprop="datePublished">Oct 10, 2025
+      </time>• <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card" itemprop="name">Asaf Lecht</span></span></p>
+  </header>
+
+  <div class="post-content e-content" itemprop="articleBody">
+    <p>I wanted to free up space on my phone. After three days working in Termux I compressed a bunch of videos and got back 10GB. Once that script worked I started on a lot of new ideas.</p>
+
+<ul>
+  <li>Compressing videos got me thinking about finding duplicate images. Instead of only comparing resolutions, I could use an AI library to match them more accurately. Building a small custom tool is often faster now than searching for a ready-made one.</li>
+  <li>Once the space was clear I thought about organization. I want something like <code class="language-plaintext highlighter-rouge">Listary</code> for my phone, a way to search the <em>content</em> of any file: PDFs, images, audio. Maybe too ambitious. The idea is to make the phone a searchable “second brain”.</li>
+  <li>On the RTL tool, the visual flipping works, but I found a new bug where copying content crashes the tab. I also added Gemini support and want to test Groq next.</li>
+  <li>I started a “Captain’s Log” to keep track of all these projects. It helps me remember what I did and build up my portfolio.</li>
+</ul>
+
+<p>I spent a lot of time on these ideas and the original task didn’t get finished right away. It did help me work out what I want to build next.</p>
+
+<p>Next: Okay, enough new ideas for now. Time to focus and finally wrap up the synagogue project.</p>
+
+<hr />
+<p><em>Tags: side-projects, developer-log, Termux, productivity, AI, RTL</em></p>
+
+  </div><a class="u-url" href="/2025/10/10/one-small-task-a-dozen-new-rabbit-holes.html" hidden></a>
+</article>
+
+      </div>
+    </main><footer class="site-footer h-card">
+  <data class="u-url" href="/"></data>
+
+  <div class="wrapper">
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col footer-col-1">
+        <ul class="contact-list">
+          <li><a href="https://github.com/Seithx">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/asaflecht">LinkedIn</a></li>
+          <li><a href="mailto:asaflecht@gmail.com">asaflecht@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-3">
+        <p>Developer learning journal by Asaf Lecht (אסף לכט). AI automation, browser tooling, RAG pipelines, and Hebrew tech.</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+</body>
+
+</html>

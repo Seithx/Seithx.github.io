@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="WznyTvT7BxToVS-FvHH9x5cX1SffNnYUGs-h5B3dIqU" />
+  <meta name="keywords" content="Asaf Lecht, אסף לכט, AI, Data Engineering, Python, TypeScript, Automation, RAG, Hebrew, Developer Blog" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>AL</text></svg>" /><!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Boring SEO polish and store page sync | Asaf Lecht - Dev Blog</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Boring SEO polish and store page sync" />
+<meta name="author" content="Asaf Lecht" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Building extension features is great. Updating the companion site to match v2.2.5? Considerably less exciting. I spent the last few commits polishing the landing page for my Hebrew RTL text formatting extension so link previews look right, search engines can index it, and copy matches the Web Store listing." />
+<meta property="og:description" content="Building extension features is great. Updating the companion site to match v2.2.5? Considerably less exciting. I spent the last few commits polishing the landing page for my Hebrew RTL text formatting extension so link previews look right, search engines can index it, and copy matches the Web Store listing." />
+<link rel="canonical" href="https://seithx.github.io/2026/12/25/boring-seo-polish-and-store-page-sync.html" />
+<meta property="og:url" content="https://seithx.github.io/2026/12/25/boring-seo-polish-and-store-page-sync.html" />
+<meta property="og:site_name" content="Asaf Lecht - Dev Blog" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-25T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Boring SEO polish and store page sync" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Asaf Lecht"},"dateModified":"2026-12-25T00:00:00+00:00","datePublished":"2026-12-25T00:00:00+00:00","description":"Building extension features is great. Updating the companion site to match v2.2.5? Considerably less exciting. I spent the last few commits polishing the landing page for my Hebrew RTL text formatting extension so link previews look right, search engines can index it, and copy matches the Web Store listing.","headline":"Boring SEO polish and store page sync","mainEntityOfPage":{"@type":"WebPage","@id":"https://seithx.github.io/2026/12/25/boring-seo-polish-and-store-page-sync.html"},"url":"https://seithx.github.io/2026/12/25/boring-seo-polish-and-store-page-sync.html"}</script>
+<!-- End Jekyll SEO tag -->
+<link rel="stylesheet" href="/assets/main.css"><link type="application/atom+xml" rel="alternate" href="https://seithx.github.io/feed.xml" title="Asaf Lecht - Dev Blog" /></head>
+<body><header class="site-header" role="banner">
+
+  <div class="wrapper"><a class="site-title" rel="author" href="/">Asaf Lecht - Dev Blog</a><nav class="site-nav">
+        <input type="checkbox" id="nav-trigger" class="nav-trigger" />
+        <label for="nav-trigger">
+          <span class="menu-icon">
+            <svg viewBox="0 0 18 15" width="18px" height="15px">
+              <path d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.032C17.335,0,18,0.665,18,1.484L18,1.484z M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.032C17.335,6.031,18,6.696,18,7.516L18,7.516z M18,13.516C18,14.335,17.335,15,16.516,15H1.484 C0.665,15,0,14.335,0,13.516l0,0c0-0.82,0.665-1.483,1.484-1.483h15.032C17.335,12.031,18,12.695,18,13.516L18,13.516z"/>
+            </svg>
+          </span>
+        </label>
+
+        <div class="trigger"><a class="page-link" href="/about/">About</a></div>
+      </nav></div>
+</header>
+<main class="page-content" aria-label="Content">
+      <div class="wrapper">
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <header class="post-header">
+    <h1 class="post-title p-name" itemprop="name headline">Boring SEO polish and store page sync</h1>
+    <p class="post-meta">
+      <time class="dt-published" datetime="2026-12-25T00:00:00+00:00" itemprop="datePublished">Dec 25, 2026
+      </time>• <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card" itemprop="name">Asaf Lecht</span></span></p>
+  </header>
+
+  <div class="post-content e-content" itemprop="articleBody">
+    <p>Building extension features is great. Updating the companion site to match v2.2.5? Considerably less exciting. I spent the last few commits polishing the landing page for my Hebrew RTL text formatting extension so link previews look right, search engines can index it, and copy matches the Web Store listing.</p>
+
+<p>Key updates and self-inflicted annoyances from this batch:</p>
+
+<ul>
+  <li>Synced feature highlights with the v2.2.5 Web Store release. It is deceptively easy to let the marketing site drift out of sync while buried in extension logic.</li>
+  <li>Wired up Open Graph tags across every page. I spent way too long fighting social media card debuggers and waiting for their caches to clear just to verify <code class="language-plaintext highlighter-rouge">&lt;meta property="og:image"...&gt;</code> tags.</li>
+  <li>Pushed embarrassing follow-up commits (“#2” and “#3”) because I kept spotting typos right after merging. Rushing the PR before checking social renders locally gets me every time.</li>
+  <li>Added canonical tags pointing directly to the Web Store listing, generated proper XML/HTML sitemaps, and cleanly integrated the privacy policy.</li>
+  <li>Gave the repository README a quick pass while doing administrative cleanup.</li>
+</ul>
+
+<p>Setting up sitemaps and debugging meta tags feels like developer adulting. But with browser extensions, credibility makes or breaks installs. If a user lands on a page with broken preview cards or outdated version numbers, they just leave. I am trying to get better at treating the companion site as a real part of the product lifecycle instead of a throwaway wrapper.</p>
+
+<p>Next: Verify Search Console indexing and pivot back to extension feature work.</p>
+
+  </div><a class="u-url" href="/2026/12/25/boring-seo-polish-and-store-page-sync.html" hidden></a>
+</article>
+
+      </div>
+    </main><footer class="site-footer h-card">
+  <data class="u-url" href="/"></data>
+
+  <div class="wrapper">
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col footer-col-1">
+        <ul class="contact-list">
+          <li><a href="https://github.com/Seithx">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/asaflecht">LinkedIn</a></li>
+          <li><a href="mailto:asaflecht@gmail.com">asaflecht@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-3">
+        <p>Developer learning journal by Asaf Lecht (אסף לכט). AI automation, browser tooling, RAG pipelines, and Hebrew tech.</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+</body>
+
+</html>

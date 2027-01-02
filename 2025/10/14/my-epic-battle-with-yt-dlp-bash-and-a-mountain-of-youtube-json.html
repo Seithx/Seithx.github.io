@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="WznyTvT7BxToVS-FvHH9x5cX1SffNnYUGs-h5B3dIqU" />
+  <meta name="keywords" content="Asaf Lecht, אסף לכט, AI, Data Engineering, Python, TypeScript, Automation, RAG, Hebrew, Developer Blog" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>AL</text></svg>" /><!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>My Epic Battle with yt-dlp, Bash, and a Mountain of YouTube JSON | Asaf Lecht - Dev Blog</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="My Epic Battle with yt-dlp, Bash, and a Mountain of YouTube JSON" />
+<meta name="author" content="Asaf Lecht" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="I’m writing a script to pull metadata for Hebrew children’s videos from YouTube: yt-dlp for the data, pipe the JSON output to Python for filtering, save everything as a clean TSV. It took several days of debugging, mostly because I ran it inside Git Bash on Windows." />
+<meta property="og:description" content="I’m writing a script to pull metadata for Hebrew children’s videos from YouTube: yt-dlp for the data, pipe the JSON output to Python for filtering, save everything as a clean TSV. It took several days of debugging, mostly because I ran it inside Git Bash on Windows." />
+<link rel="canonical" href="https://seithx.github.io/2025/10/14/my-epic-battle-with-yt-dlp-bash-and-a-mountain-of-youtube-json.html" />
+<meta property="og:url" content="https://seithx.github.io/2025/10/14/my-epic-battle-with-yt-dlp-bash-and-a-mountain-of-youtube-json.html" />
+<meta property="og:site_name" content="Asaf Lecht - Dev Blog" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2025-10-14T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="My Epic Battle with yt-dlp, Bash, and a Mountain of YouTube JSON" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Asaf Lecht"},"dateModified":"2025-10-14T00:00:00+00:00","datePublished":"2025-10-14T00:00:00+00:00","description":"I’m writing a script to pull metadata for Hebrew children’s videos from YouTube: yt-dlp for the data, pipe the JSON output to Python for filtering, save everything as a clean TSV. It took several days of debugging, mostly because I ran it inside Git Bash on Windows.","headline":"My Epic Battle with yt-dlp, Bash, and a Mountain of YouTube JSON","mainEntityOfPage":{"@type":"WebPage","@id":"https://seithx.github.io/2025/10/14/my-epic-battle-with-yt-dlp-bash-and-a-mountain-of-youtube-json.html"},"url":"https://seithx.github.io/2025/10/14/my-epic-battle-with-yt-dlp-bash-and-a-mountain-of-youtube-json.html"}</script>
+<!-- End Jekyll SEO tag -->
+<link rel="stylesheet" href="/assets/main.css"><link type="application/atom+xml" rel="alternate" href="https://seithx.github.io/feed.xml" title="Asaf Lecht - Dev Blog" /></head>
+<body><header class="site-header" role="banner">
+
+  <div class="wrapper"><a class="site-title" rel="author" href="/">Asaf Lecht - Dev Blog</a><nav class="site-nav">
+        <input type="checkbox" id="nav-trigger" class="nav-trigger" />
+        <label for="nav-trigger">
+          <span class="menu-icon">
+            <svg viewBox="0 0 18 15" width="18px" height="15px">
+              <path d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.032C17.335,0,18,0.665,18,1.484L18,1.484z M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.032C17.335,6.031,18,6.696,18,7.516L18,7.516z M18,13.516C18,14.335,17.335,15,16.516,15H1.484 C0.665,15,0,14.335,0,13.516l0,0c0-0.82,0.665-1.483,1.484-1.483h15.032C17.335,12.031,18,12.695,18,13.516L18,13.516z"/>
+            </svg>
+          </span>
+        </label>
+
+        <div class="trigger"><a class="page-link" href="/about/">About</a></div>
+      </nav></div>
+</header>
+<main class="page-content" aria-label="Content">
+      <div class="wrapper">
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <header class="post-header">
+    <h1 class="post-title p-name" itemprop="name headline">My Epic Battle with yt-dlp, Bash, and a Mountain of YouTube JSON</h1>
+    <p class="post-meta">
+      <time class="dt-published" datetime="2025-10-14T00:00:00+00:00" itemprop="datePublished">Oct 14, 2025
+      </time>• <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card" itemprop="name">Asaf Lecht</span></span></p>
+  </header>
+
+  <div class="post-content e-content" itemprop="articleBody">
+    <p>I’m writing a script to pull metadata for Hebrew children’s videos from YouTube: <code class="language-plaintext highlighter-rouge">yt-dlp</code> for the data, pipe the JSON output to Python for filtering, save everything as a clean TSV. It took several days of debugging, mostly because I ran it inside Git Bash on Windows.</p>
+
+<ul>
+  <li>
+    <p>My minimal MINGW64 environment was missing <code class="language-plaintext highlighter-rouge">wget</code>, <code class="language-plaintext highlighter-rouge">sudo</code>, <code class="language-plaintext highlighter-rouge">jq</code> and <code class="language-plaintext highlighter-rouge">stdbuf</code>. I spent hours on workarounds: <code class="language-plaintext highlighter-rouge">curl</code> instead of <code class="language-plaintext highlighter-rouge">wget</code>, a Bash wrapper for the <code class="language-plaintext highlighter-rouge">jq.exe</code> binary, and <code class="language-plaintext highlighter-rouge">PYTHONUNBUFFERED=1</code> to get real-time output since <code class="language-plaintext highlighter-rouge">stdbuf</code> wasn’t there.</p>
+  </li>
+  <li>
+    <p>On a large channel playlist, <code class="language-plaintext highlighter-rouge">yt-dlp</code> tried to load the whole list of videos into memory before printing anything, so it hung. The <code class="language-plaintext highlighter-rouge">--lazy-playlist</code> and <code class="language-plaintext highlighter-rouge">--flat-playlist</code> flags make it go through the playlist one item at a time.</p>
+  </li>
+  <li>
+    <p>The script kept dying with “Broken pipe” or “Invalid argument” errors. My Python script was reading <code class="language-plaintext highlighter-rouge">stdin</code> itself, so the data piped from <code class="language-plaintext highlighter-rouge">yt-dlp</code> had nowhere to go. I changed it to pass file paths to the Python script as arguments (<code class="language-plaintext highlighter-rouge">python -c '...' "$OUT_FILE"</code>) instead of using standard input.</p>
+  </li>
+  <li>
+    <p>My first searches for Hebrew kids’ content returned a lot of irrelevant videos. A small Python function that checks whether the video title or uploader name has any characters in the Hebrew Unicode range (<code class="language-plaintext highlighter-rouge">\u0590</code> to <code class="language-plaintext highlighter-rouge">\u05FF</code>) filtered them out more precisely than I expected.</p>
+  </li>
+</ul>
+
+<p>Most of the time went into the shell environment, process buffering and API quirks, not the script itself.</p>
+
+<p>Next: Now that the data extraction is reliable, I might try converting the videos to audio and using an LLM to help me review the content.</p>
+
+<hr />
+<p><em>Tags: bash, python, yt-dlp, data-engineering, cli, debugging</em></p>
+
+  </div><a class="u-url" href="/2025/10/14/my-epic-battle-with-yt-dlp-bash-and-a-mountain-of-youtube-json.html" hidden></a>
+</article>
+
+      </div>
+    </main><footer class="site-footer h-card">
+  <data class="u-url" href="/"></data>
+
+  <div class="wrapper">
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col footer-col-1">
+        <ul class="contact-list">
+          <li><a href="https://github.com/Seithx">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/asaflecht">LinkedIn</a></li>
+          <li><a href="mailto:asaflecht@gmail.com">asaflecht@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-3">
+        <p>Developer learning journal by Asaf Lecht (אסף לכט). AI automation, browser tooling, RAG pipelines, and Hebrew tech.</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+</body>
+
+</html>

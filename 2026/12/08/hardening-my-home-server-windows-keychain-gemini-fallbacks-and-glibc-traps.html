@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="WznyTvT7BxToVS-FvHH9x5cX1SffNnYUGs-h5B3dIqU" />
+  <meta name="keywords" content="Asaf Lecht, אסף לכט, AI, Data Engineering, Python, TypeScript, Automation, RAG, Hebrew, Developer Blog" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>AL</text></svg>" /><!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Hardening my home server: Windows keychain, Gemini fallbacks, and glibc traps | Asaf Lecht - Dev Blog</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Hardening my home server: Windows keychain, Gemini fallbacks, and glibc traps" />
+<meta name="author" content="Asaf Lecht" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="I run a personal automation hub 24/7. Over the last few months I stopped adding new features and worked on keeping the backend up without leaking secrets or eating all the server’s RAM." />
+<meta property="og:description" content="I run a personal automation hub 24/7. Over the last few months I stopped adding new features and worked on keeping the backend up without leaking secrets or eating all the server’s RAM." />
+<link rel="canonical" href="https://seithx.github.io/2026/12/08/hardening-my-home-server-windows-keychain-gemini-fallbacks-and-glibc-traps.html" />
+<meta property="og:url" content="https://seithx.github.io/2026/12/08/hardening-my-home-server-windows-keychain-gemini-fallbacks-and-glibc-traps.html" />
+<meta property="og:site_name" content="Asaf Lecht - Dev Blog" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-08T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Hardening my home server: Windows keychain, Gemini fallbacks, and glibc traps" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Asaf Lecht"},"dateModified":"2026-12-08T00:00:00+00:00","datePublished":"2026-12-08T00:00:00+00:00","description":"I run a personal automation hub 24/7. Over the last few months I stopped adding new features and worked on keeping the backend up without leaking secrets or eating all the server’s RAM.","headline":"Hardening my home server: Windows keychain, Gemini fallbacks, and glibc traps","mainEntityOfPage":{"@type":"WebPage","@id":"https://seithx.github.io/2026/12/08/hardening-my-home-server-windows-keychain-gemini-fallbacks-and-glibc-traps.html"},"url":"https://seithx.github.io/2026/12/08/hardening-my-home-server-windows-keychain-gemini-fallbacks-and-glibc-traps.html"}</script>
+<!-- End Jekyll SEO tag -->
+<link rel="stylesheet" href="/assets/main.css"><link type="application/atom+xml" rel="alternate" href="https://seithx.github.io/feed.xml" title="Asaf Lecht - Dev Blog" /></head>
+<body><header class="site-header" role="banner">
+
+  <div class="wrapper"><a class="site-title" rel="author" href="/">Asaf Lecht - Dev Blog</a><nav class="site-nav">
+        <input type="checkbox" id="nav-trigger" class="nav-trigger" />
+        <label for="nav-trigger">
+          <span class="menu-icon">
+            <svg viewBox="0 0 18 15" width="18px" height="15px">
+              <path d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.032C17.335,0,18,0.665,18,1.484L18,1.484z M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.032C17.335,6.031,18,6.696,18,7.516L18,7.516z M18,13.516C18,14.335,17.335,15,16.516,15H1.484 C0.665,15,0,14.335,0,13.516l0,0c0-0.82,0.665-1.483,1.484-1.483h15.032C17.335,12.031,18,12.695,18,13.516L18,13.516z"/>
+            </svg>
+          </span>
+        </label>
+
+        <div class="trigger"><a class="page-link" href="/about/">About</a></div>
+      </nav></div>
+</header>
+<main class="page-content" aria-label="Content">
+      <div class="wrapper">
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <header class="post-header">
+    <h1 class="post-title p-name" itemprop="name headline">Hardening my home server: Windows keychain, Gemini fallbacks, and glibc traps</h1>
+    <p class="post-meta">
+      <time class="dt-published" datetime="2026-12-08T00:00:00+00:00" itemprop="datePublished">Dec 8, 2026
+      </time>• <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card" itemprop="name">Asaf Lecht</span></span></p>
+  </header>
+
+  <div class="post-content e-content" itemprop="articleBody">
+    <p>I run a personal automation hub 24/7. Over the last few months I stopped adding new features and worked on keeping the backend up without leaking secrets or eating all the server’s RAM.</p>
+
+<ul>
+  <li>I got rid of plain-text secrets in <code class="language-plaintext highlighter-rouge">.env</code> files and use Windows Keychain instead, wrapped in Python scripts. I also added <code class="language-plaintext highlighter-rouge">${VAR:?}</code> checks in Docker Compose, so a container crashes right away if a variable is missing instead of starting quietly with empty credentials.</li>
+  <li><code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code> fixed my container RAM. I spent days chasing memory bloat while the Node and Go heap metrics looked fine. Glibc was fragmenting memory under load, and capping the arena allocation solved it immediately.</li>
+  <li>I asked Gemini to report how many messages it processed, and it got the counts wrong all the time. Now Python handles the metadata and injects it into the prompt header.</li>
+  <li>I built a dynamic 6-model fallback ladder. Google retires preview endpoints fast, and rate limits can break a morning summary out of nowhere. The engine now fails over automatically from free tiers to paid keys, uses pinned model endpoints, and routes through the Gemini Batch API for a 50% cost cut.</li>
+  <li>In WhatsApp, starting a Hebrew line with English words broke the text alignment. I fixed it by adding explicit Unicode RTL markers after bullet points.</li>
+  <li>Recurring reminders now respect quiet days.</li>
+</ul>
+
+<p>Before this I kept waking up to a broken script because Docker started with blank variables, or because an API model was shut down overnight.</p>
+
+<p>Next: Fix contact name resolution bugs in WhatsApp reminders and prep the engine for a VPS migration.</p>
+
+  </div><a class="u-url" href="/2026/12/08/hardening-my-home-server-windows-keychain-gemini-fallbacks-and-glibc-traps.html" hidden></a>
+</article>
+
+      </div>
+    </main><footer class="site-footer h-card">
+  <data class="u-url" href="/"></data>
+
+  <div class="wrapper">
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col footer-col-1">
+        <ul class="contact-list">
+          <li><a href="https://github.com/Seithx">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/asaflecht">LinkedIn</a></li>
+          <li><a href="mailto:asaflecht@gmail.com">asaflecht@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-3">
+        <p>Developer learning journal by Asaf Lecht (אסף לכט). AI automation, browser tooling, RAG pipelines, and Hebrew tech.</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+</body>
+
+</html>
